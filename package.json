@@ -1,0 +1,14 @@
+{
+  "name": "antigravity-ipad-os",
+  "version": "0.1.0",
+  "description": "Liquid Glass iPad-style Home Screen for Google Antigravity (Electron + Antigravity Python SDK)",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "ELECTRON_ENABLE_LOGGING=1 electron ."
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity iPad OS</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="ipad-wallpaper">
+
+  <!-- ==================== iPadOS HOME SCREEN ==================== -->
+  <div id="home-screen">
+    <header class="status-bar drag-region">
+      <div class="status-group">
+        <span id="status-time" style="font-weight: 600;">19:20</span>
+        <span id="status-date" style="opacity: 0.75;">Mon Dec 28</span>
+      </div>
+      <div class="status-group no-drag">
+        <span style="display: inline-flex; align-items: center; gap: 6px;">
+          <span id="sdk-status-dot" class="status-dot"></span>
+          <span id="sdk-status-text">Connecting SDK...</span>
+        </span>
+        <span id="mac-apps-badge" style="opacity: 0.72;"></span>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <!-- Left: Recent Project Chats Widget -->
+      <section class="liquid-glass widget-card">
+        <div class="widget-header">
+          <span>Recent Project Chats</span>
+          <span id="project-count-label">2 Projects</span>
+        </div>
+        <div id="recent-chats-list" class="recent-list"></div>
+      </section>
+
+      <!-- Right: Projects & Native MCP Apps Grid -->
+      <section class="icon-grid" id="home-icon-grid"></section>
+    </main>
+
+    <footer class="home-footer">
+      <button id="spotlight-trigger" class="liquid-glass search-pill" type="button">
+        <span>Search</span>
+        <span style="opacity: 0.6; font-family: ui-monospace, monospace;">⌘K</span>
+      </button>
+
+      <nav class="liquid-glass dock" aria-label="Dock">
+        <div id="dock-projects" class="dock-group"></div>
+        <div class="dock-divider"></div>
+        <div id="dock-mcps" class="dock-group"></div>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- ==================== 1. PROJECT SPLIT-VIEW (Chat History + Live SDK Q&A) ==================== -->
+  <div id="project-view" class="fullscreen-view">
+    <div class="view-topbar liquid-glass-dark drag-region">
+      <div class="topbar-left no-drag">
+        <button class="btn-glass" type="button" onclick="closeAllViews()">‹ Home</button>
+        <div id="proj-header-icon" style="width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center;"></div>
+        <div style="min-width: 0;">
+          <div id="proj-header-title" style="font-size: 13px; font-weight: 600;"></div>
+          <div id="proj-header-sub" style="font-size: 11px; opacity: 0.65; font-family: ui-monospace, monospace;"></div>
+        </div>
+      </div>
+      <div class="no-drag">
+        <button class="btn-primary" type="button" onclick="createNewProjectThread()">+ New Chat</button>
+      </div>
+    </div>
+
+    <div class="split-body">
+      <aside class="history-sidebar sidebar-glass">
+        <div class="sidebar-search">
+          <input id="proj-thread-search" class="text-input" type="text" placeholder="Filter chat history..." />
+        </div>
+        <div id="proj-thread-list" class="thread-list"></div>
+      </aside>
+
+      <section class="chat-pane">
+        <div class="chat-header">
+          <div id="proj-active-title" style="font-size: 14px; font-weight: 600;"></div>
+          <div id="proj-active-meta" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></div>
+        </div>
+        <div id="proj-messages" class="messages-scroll"></div>
+        <div class="chat-footer">
+          <form id="proj-qa-form" class="liquid-glass chat-form">
+            <input id="proj-qa-input" type="text" placeholder="Ask a follow-up question on this chat history..." />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== 2. REAL NATIVE WEBVIEW MCP APP (Brave / Figma / Google Drive + AI Dialog) ==================== -->
+  <div id="mcp-view" class="fullscreen-view">
+    <div class="view-topbar liquid-glass-dark drag-region">
+      <div class="topbar-left no-drag">
+        <button class="btn-glass" type="button" onclick="closeAllViews()">‹ Home</button>
+        <div id="mcp-header-icon" style="width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center;"></div>
+        <div style="min-width: 0;">
+          <div id="mcp-header-title" style="font-size: 13px; font-weight: 600;"></div>
+          <div id="mcp-header-sub" style="font-size: 11px; opacity: 0.65; font-family: ui-monospace, monospace;"></div>
+        </div>
+      </div>
+      <div class="status-group no-drag">
+        <button class="btn-glass" type="button" onclick="openCurrentExternally()">Open in Default Browser</button>
+        <button class="btn-primary" type="button" onclick="toggleAiDrawer()">AI Dialog</button>
+      </div>
+    </div>
+
+    <div class="split-body">
+      <div class="webview-stage">
+        <div class="browser-toolbar">
+          <button class="btn-glass" type="button" onclick="webviewBack()" title="Back">←</button>
+          <button class="btn-glass" type="button" onclick="webviewForward()" title="Forward">→</button>
+          <button class="btn-glass" type="button" onclick="webviewReload()" title="Reload">↻</button>
+          <form id="url-form" class="url-form">
+            <input id="url-input" type="text" placeholder="Enter URL (e.g. youtube.com, figma.com, drive.google.com)" />
+          </form>
+          <button class="btn-glass" type="button" onclick="quickGo('https://www.youtube.com')">YouTube</button>
+        </div>
+        <div id="webview-container" class="webview-container"></div>
+      </div>
+
+      <aside id="ai-drawer" class="ai-drawer sidebar-glass">
+        <div style="padding: 12px 14px; border-bottom: 0.5px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+          <span id="ai-drawer-title" style="font-size: 13px; font-weight: 600;">AI Chat Dialog</span>
+          <button class="btn-glass" style="height: 26px; padding: 0 8px;" type="button" onclick="toggleAiDrawer()">Hide</button>
+        </div>
+        <div id="ai-context-bar" class="ai-context-bar">Loading page context...</div>
+        <div id="ai-messages" class="ai-messages"></div>
+        <div id="ai-chips" class="ai-chips"></div>
+        <form id="ai-form" style="padding: 12px; border-top: 0.5px solid var(--border-subtle); display: flex; gap: 8px;">
+          <input id="ai-input" class="text-input" type="text" placeholder="Ask AI to act on this page..." />
+          <button type="submit" class="btn-primary">Ask</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== SPOTLIGHT MODAL ==================== -->
+  <div id="spotlight-modal" class="modal-backdrop">
+    <div class="liquid-glass-dark modal-box">
+      <div style="padding: 14px 16px; border-bottom: 0.5px solid var(--border-subtle); display: flex; gap: 10px;">
+        <input id="spotlight-input" class="text-input" type="text" placeholder="Jump to project, chat history, Brave, Figma, Drive..." />
+      </div>
+      <div id="spotlight-results" style="max-height: 320px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD PROJECT MODAL ==================== -->
+  <div id="add-project-modal" class="modal-backdrop">
+    <form id="add-project-form" class="liquid-glass-dark modal-box" style="padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 15px; font-weight: 600;">Add Local Project Icon</span>
+        <button type="button" class="btn-glass" onclick="closeAddProject()">Cancel</button>
+      </div>
+      <input id="new-proj-name" class="text-input" required type="text" placeholder="Project Name (e.g. my-saas-app)" />
+      <input id="new-proj-path" class="text-input" required type="text" placeholder="Local Workspace Path (e.g. ~/code/my-saas-app)" />
+      <button type="submit" class="btn-primary" style="justify-content: center; height: 40px;">Add to Home Screen</button>
+    </form>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
