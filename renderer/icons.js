@@ -181,6 +181,27 @@ window.PIXEL_SPRITES = {
     <rect x="7" y="10" width="2" height="3" fill="#CA8A04"/>
     <rect x="4" y="13" width="8" height="2" fill="#92400E"/>
     <rect x="6" y="4" width="2" height="2" fill="#FEF9C3"/>
+  </svg>`,
+
+  // Retro Pixel Book/Scroll (Manga Download & Content Agent)
+  scroll: `<svg width="46" height="46" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <rect x="3" y="2" width="10" height="12" fill="#F97316"/>
+    <rect x="4" y="3" width="8" height="10" fill="#FFF7ED"/>
+    <rect x="3" y="2" width="2" height="12" fill="#EA580C"/>
+    <rect x="6" y="5" width="5" height="1" fill="#1E293B"/>
+    <rect x="6" y="7" width="5" height="1" fill="#64748B"/>
+    <rect x="6" y="9" width="4" height="1" fill="#64748B"/>
+    <rect x="9" y="11" width="2" height="2" fill="#EF4444"/>
+  </svg>`,
+
+  // Retro Pixel Globe (Translation Agent)
+  globe: `<svg width="46" height="46" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <rect x="5" y="2" width="6" height="12" fill="#38BDF8"/>
+    <rect x="3" y="4" width="10" height="8" fill="#38BDF8"/>
+    <rect x="2" y="5" width="12" height="6" fill="#0EA5E9"/>
+    <rect x="5" y="4" width="3" height="3" fill="#34D399"/>
+    <rect x="9" y="7" width="3" height="3" fill="#34D399"/>
+    <rect x="6" y="10" width="2" height="2" fill="#10B981"/>
   </svg>`
 };
 

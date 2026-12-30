@@ -24,33 +24,22 @@
       </div>
     </header>
 
-    <main class="home-main">
-      <!-- Left Column: Recent Chats + Zone 1 (My Projects) -->
+    <main class="home-main" style="grid-template-columns: 1fr;">
       <div class="zones-stack">
-        <section class="liquid-glass zone-panel">
-          <div class="zone-head">
-            <span class="zone-title">Recent Project Chats</span>
-            <span id="project-count-label" class="zone-sub">2 Projects</span>
-          </div>
-          <div id="recent-chats-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-        </section>
-
         <!-- Zone 1: My Projects -->
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
-            <span class="zone-title">My Projects <span class="zone-tag">Workspaces & History</span></span>
+            <span class="zone-title">My Projects <span class="zone-tag">Workspaces • Chat History & Voice Q&A</span></span>
+            <span id="project-count-label" class="zone-sub">2 Projects</span>
           </div>
           <div class="icon-grid" id="projects-icon-grid"></div>
         </section>
-      </div>
 
-      <!-- Right Column: Zone 2 (Desktop MCP Apps) + Zone 3 (90s Pixel Project Agents) -->
-      <div class="zones-stack">
         <!-- Zone 2: Desktop MCP Apps -->
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
-            <span class="zone-title">Desktop MCP Apps <span class="zone-tag">Local Studio & Live Web</span></span>
-            <span class="zone-sub">Figma opens zero-login locally • Drive & GitHub link accounts</span>
+            <span class="zone-title">Desktop MCP Apps <span class="zone-tag">Open-Source Vector Studio & Account-Linked Web</span></span>
+            <span class="zone-sub">Figma opens Graphite / VectorCraft zero-login • Drive, GitHub & Sheets use live web login</span>
           </div>
           <div class="icon-grid" id="mcp-apps-grid"></div>
         </section>
@@ -58,7 +47,7 @@
         <!-- Zone 3: Project Agent Skills (90s Retro Pixel Sprites) -->
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
-            <span class="zone-title">Project Agent Skills <span class="zone-tag">90s Pixel Agents • Mountable</span></span>
+            <span class="zone-title">Project Agent Skills <span class="zone-tag">90s Pixel Agents • Manga, Translation & Strategy</span></span>
             <button type="button" class="btn-glass" style="height:28px;" onclick="openSkillsView('all')">Browse All Skills</button>
           </div>
           <div class="icon-grid" id="skills-folders-grid"></div>
@@ -80,7 +69,7 @@
     </footer>
   </div>
 
-  <!-- ==================== 1. PROJECT SPLIT-VIEW ==================== -->
+  <!-- ==================== 1. PROJECT SPLIT-VIEW (Chat History + Voice & Text Q&A) ==================== -->
   <div id="project-view" class="fullscreen-view">
     <div class="view-topbar liquid-glass-dark drag-region">
       <div class="topbar-left no-drag">
@@ -116,7 +105,8 @@
         <div id="proj-messages" class="messages-scroll"></div>
         <div class="chat-footer">
           <form id="proj-qa-form" class="liquid-glass chat-form">
-            <input id="proj-qa-input" type="text" placeholder="Ask a follow-up question on this chat history..." />
+            <button type="button" id="proj-voice-btn" class="btn-glass" title="Voice Input (Dictate Edit)" onclick="toggleVoiceInput()">🎙️ Voice</button>
+            <input id="proj-qa-input" type="text" placeholder="Type or click Voice to continue editing from chat history..." />
             <button type="submit" class="btn-primary">Send</button>
           </form>
         </div>
@@ -124,7 +114,7 @@
     </div>
   </div>
 
-  <!-- ==================== 2. MCP APP VIEW (Local Figma Studio OR Live WebView + AI Dialog) ==================== -->
+  <!-- ==================== 2. MCP APP VIEW (Live WebView + Quick Switcher + AI Dialog) ==================== -->
   <div id="mcp-view" class="fullscreen-view">
     <div class="view-topbar liquid-glass-dark drag-region">
       <div class="topbar-left no-drag">
@@ -136,6 +126,7 @@
         </div>
       </div>
       <div class="status-group no-drag">
+        <div id="mcp-alt-urls" style="display:flex; gap:6px;"></div>
         <button id="mcp-open-ext-btn" class="btn-glass" type="button" onclick="openCurrentExternally()">Open External</button>
         <button class="btn-primary" type="button" onclick="toggleAiDrawer()">AI Dialog</button>
       </div>

@@ -103,28 +103,6 @@ async function loadCatalog() {
 function renderHome() {
   document.getElementById('project-count-label').textContent = `${projects.length} Projects`;
 
-  // Recent chats widget
-  const recentEl = document.getElementById('recent-chats-list');
-  recentEl.innerHTML = '';
-  const flatRecent = [];
-  projects.forEach(p => {
-    (p.threads || []).slice(0, 2).forEach(t => flatRecent.push({ proj: p, thread: t }));
-  });
-  flatRecent.slice(0, 3).forEach(({ proj, thread }) => {
-    const btn = document.createElement('button');
-    btn.className = 'recent-item';
-    btn.type = 'button';
-    btn.innerHTML = `
-      <div style="min-width:0;">
-        <div class="recent-item-title">${escapeHtml(thread.title)}</div>
-        <div class="recent-item-sub">${escapeHtml(proj.fullTitle)}</div>
-      </div>
-      <span style="font-size:12px; opacity:0.65; flex-shrink:0;">${escapeHtml(thread.time)}</span>
-    `;
-    btn.onclick = () => openProject(proj.id, thread.id);
-    recentEl.appendChild(btn);
-  });
-
   // Zone 1: My Projects (real graphical workspace icons)
   const projGrid = document.getElementById('projects-icon-grid');
   projGrid.innerHTML = '';
@@ -449,7 +427,42 @@ async function toggleSkillMount(projectId, skillName, enabled) {
 
 document.getElementById('skills-search-input').addEventListener('input', renderSkillsLibrary);
 
-// ==================== MCP APP VIEW (Local Figma Studio OR Persistent WebView) ====================
+// ==================== VOICE INPUT (Web Speech API) ====================
+let speechRec = null;
+let isRecordingVoice = false;
+
+function toggleVoiceInput() {
+  const btn = document.getElementById('proj-voice-btn');
+  const input = document.getElementById('proj-qa-input');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    input.placeholder = 'Voice dictation requires macOS Speech / Chromium SpeechRecognition';
+    input.focus();
+    return;
+  }
+  if (isRecordingVoice && speechRec) {
+    speechRec.stop();
+    isRecordingVoice = false;
+    btn.textContent = '🎙️ Voice';
+    return;
+  }
+  speechRec = new SpeechRec();
+  speechRec.lang = 'en-US';
+  speechRec.interimResults = true;
+  isRecordingVoice = true;
+  btn.textContent = '⏹ Stop';
+  speechRec.onresult = e => {
+    const transcript = Array.from(e.results).map(r => r[0].transcript).join('');
+    input.value = transcript;
+  };
+  speechRec.onend = () => {
+    isRecordingVoice = false;
+    btn.textContent = '🎙️ Voice';
+  };
+  speechRec.start();
+}
+
+// ==================== MCP APP VIEW (Graphite / VectorCraft / Persistent WebView) ====================
 function openMcpApp(mcpId) {
   activeMcp = (catalog.desktopMcpApps || []).find(m => m.id === mcpId);
   if (!activeMcp) return;
@@ -460,6 +473,17 @@ function openMcpApp(mcpId) {
   ic.innerHTML = (window.APP_ICONS[activeMcp.icon] || window.APP_ICONS.brave).replace(/width="\d+"/, 'width="20"').replace(/height="\d+"/, 'height="20"');
   document.getElementById('mcp-header-title').textContent = activeMcp.fullTitle;
   document.getElementById('ai-drawer-title').textContent = `${activeMcp.name} AI Dialog`;
+
+  const altBox = document.getElementById('mcp-alt-urls');
+  altBox.innerHTML = '';
+  (activeMcp.altUrls || []).forEach(opt => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn-glass';
+    b.textContent = opt.label;
+    b.onclick = () => quickGo(opt.url);
+    altBox.appendChild(b);
+  });
 
   if (activeMcp.mode === 'local_figma_studio') {
     mountLocalFigmaStudio();

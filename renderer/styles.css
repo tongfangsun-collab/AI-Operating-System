@@ -27,15 +27,13 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Classic Apple-style layered translucent wallpaper */
+/* Iconic macOS Sonoma / Sequoia-style layered scenic horizon wallpaper */
 .ipad-wallpaper {
-  background-color: #0b1224;
+  background-color: #0b162c;
   background-image:
-    radial-gradient(ellipse 85% 65% at 18% 12%, rgba(96, 165, 250, 0.55) 0%, transparent 62%),
-    radial-gradient(ellipse 75% 60% at 84% 18%, rgba(167, 139, 250, 0.48) 0%, transparent 60%),
-    radial-gradient(ellipse 70% 65% at 72% 82%, rgba(45, 212, 191, 0.36) 0%, transparent 62%),
-    radial-gradient(ellipse 80% 70% at 15% 88%, rgba(59, 130, 246, 0.42) 0%, transparent 60%),
-    linear-gradient(155deg, #0d1630 0%, #152244 45%, #121c38 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0.2' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1b3a'/%3E%3Cstop offset='38%25' stop-color='%231e3a6e'/%3E%3Cstop offset='68%25' stop-color='%23c25975'/%3E%3Cstop offset='100%25' stop-color='%23f59e6c'/%3E%3C/linearGradient%3E%3ClinearGradient id='h1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23254a7c' stop-opacity='0.88'/%3E%3Cstop offset='100%25' stop-color='%23112647' stop-opacity='0.96'/%3E%3C/linearGradient%3E%3ClinearGradient id='h2' x1='0' y1='0' x2='1' y2='0.6'%3E%3Cstop offset='0%25' stop-color='%230e344d' stop-opacity='0.92'/%3E%3Cstop offset='55%25' stop-color='%23164e63' stop-opacity='0.9'/%3E%3Cstop offset='100%25' stop-color='%230a1e33' stop-opacity='0.98'/%3E%3C/linearGradient%3E%3ClinearGradient id='h3' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23091a2e'/%3E%3Cstop offset='100%25' stop-color='%23050d1a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23sky)'/%3E%3Ccircle cx='1180' cy='310' r='260' fill='%23fde68a' fill-opacity='0.22'/%3E%3Cpath d='M0 540 C260 440 520 620 820 510 C1120 400 1360 460 1600 390 L1600 1000 L0 1000 Z' fill='url(%23h1)'/%3E%3Cpath d='M0 660 C340 560 660 720 1020 600 C1280 510 1440 580 1600 540 L1600 1000 L0 1000 Z' fill='url(%23h2)'/%3E%3Cpath d='M0 780 C380 710 740 840 1160 740 C1380 690 1500 730 1600 710 L1600 1000 L0 1000 Z' fill='url(%23h3)'/%3E%3C/svg%3E");
+  background-size: cover;
+  background-position: center;
 }
 
 /* Liquid Glass: transparent gradient + frosted blur + specular top highlight */

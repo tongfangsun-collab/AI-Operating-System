@@ -23,7 +23,7 @@ def _default_data() -> dict[str, Any]:
                 "icon": "cloudBlog",
                 "tint": "blogBlue",
                 "mcps": ["github", "gdrive"],
-                "skills": ["design-principles", "project-goals", "empirical-research", "web-app-development"],
+                "skills": ["design-principles", "project-goals", "empirical-research", "manga-download", "translation", "web-app-development"],
                 "threads": [
                     {
                         "id": "cloudflare",

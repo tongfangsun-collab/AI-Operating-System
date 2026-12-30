@@ -117,11 +117,30 @@ KNOWN_SKILL_META: dict[str, dict[str, Any]] = {
         "whenToUse": "When onboarding a repo on a new Mac or cloud VM",
         "recommendedFor": ["tf-blog", "tf-portfolio"],
     },
+    "manga-download": {
+        "category": "media",
+        "categoryLabel": "Content & Media",
+        "pixelSprite": "scroll",
+        "shortPurpose": "Fetch, organize, and archive manga chapters and comic assets for TF-personal-blog-online.",
+        "artifact": "Manga Chapters / CBZ",
+        "whenToUse": "When downloading or batch-organizing manga series in TF-personal-blog",
+        "recommendedFor": ["tf-blog"],
+    },
+    "translation": {
+        "category": "media",
+        "categoryLabel": "Content & Media",
+        "pixelSprite": "globe",
+        "shortPurpose": "Translate blog posts, manga scripts, and UI copy across Japanese, Chinese, and English.",
+        "artifact": "Localized Markdown",
+        "whenToUse": "When translating articles or manga chapters in TF-personal-blog",
+        "recommendedFor": ["tf-blog", "tf-portfolio"],
+    },
 }
 
 CATEGORY_META = [
     {"id": "product", "label": "Strategy Agents", "subtitle": "Principles, Goals & Research", "pixelSprite": "knight", "tint": "portfolioViolet"},
     {"id": "design", "label": "Design Agents", "subtitle": "Figma, Layout & UI Craft", "pixelSprite": "wizard", "tint": "figmaRose"},
+    {"id": "media", "label": "Content Agents", "subtitle": "Manga Download & Translation", "pixelSprite": "scroll", "tint": "braveGlass"},
     {"id": "visual3d", "label": "3D & Motion", "subtitle": "Three.js & Spatial Depth", "pixelSprite": "cube", "tint": "blogBlue"},
     {"id": "engineering", "label": "Ops Agents", "subtitle": "Env Setup & Customizations", "pixelSprite": "bot", "tint": "githubSlate"},
 ]
@@ -145,17 +164,22 @@ DESKTOP_MCP_APPS = [
     {
         "id": "figma",
         "name": "Figma",
-        "fullTitle": "Figma Studio",
+        "fullTitle": "Vector Studio (Graphite / VectorCraft)",
         "entityType": "desktop_mcp_app",
-        "mode": "local_figma_studio",
+        "mode": "webview",
         "macAppMatch": "Figma",
         "mcpServerKey": "figma",
         "partition": "persist:figma",
-        "defaultUrl": "https://www.figma.com",
+        "defaultUrl": "https://editor.graphite.art",
+        "altUrls": [
+            {"label": "Graphite (Zero-Login)", "url": "https://editor.graphite.art"},
+            {"label": "VectorCraft (Illustrator OSS)", "url": "https://getartcraft.com/apps/vectorcraft"},
+            {"label": "Figma Web (Account)", "url": "https://www.figma.com"},
+        ],
         "icon": "figma",
         "tint": "figmaGlass",
-        "summary": "Zero-login local vector UI studio with live layers, tokens & code export",
-        "chips": ["Export canvas to HTML/Tailwind", "Audit contrast vs Apple HIG", "Add a Liquid Glass card"],
+        "summary": "Zero-login open-source Illustrator/vector studio (Graphite & VectorCraft) + Figma Web",
+        "chips": ["Export vector to SVG/Tailwind", "Audit contrast vs Apple HIG", "Generate icon paths"],
     },
     {
         "id": "gdrive",
@@ -212,6 +236,8 @@ def _classify_skill(name: str, desc: str) -> tuple[str, str]:
     text = f"{name} {desc}".lower()
     if any(k in text for k in ("principle", "goal", "research", "prd", "spec", "metric", "plan")):
         return "product", "Strategy & Craft"
+    if any(k in text for k in ("manga", "translat", "comic", "download", "i18n", "blog", "content")):
+        return "media", "Content & Media"
     if any(k in text for k in ("3d", "three", "shader", "motion", "animation", "video")):
         return "visual3d", "3D & Motion"
     if any(k in text for k in ("figma", "layout", "ui", "web", "css", "swiftui", "design", "frontend")):
