@@ -19,3 +19,10 @@
 
 ## P5 — 跨芯片零折腾启动优先于依赖原生编译
 - **规则**：当「安装最新版需要本地编译的依赖（如 Rust/OpenSSL 编译 `cryptography`）」与「锁定/优先使用预编译 wheel（`PIP_ONLY_BINARY`）以保证 Intel `x86_64` 与 Apple Silicon M4 `arm64` 均能一键跑通」发生冲突时，**选预编译与自动架构适配**，因为用户在 iMac Intel 与 MacBook Air M4 两台机器上并行使用。
+
+## P6 — 创作类工具“零登录本地直开”优先于云端登录墙
+- **规则**：当「每次点击 Figma 都需要登录云端账号」与「内置零登录、即开即画、支持直接拖拽/调色/导出代码的本地开源风格 Design Studio（同时保留一键切换云端 Figma/Penpot）」发生冲突时，**选零登录本地直开**，而 Google Drive / GitHub 等强账号数据服务仍保留持久化 OAuth 会话。
+
+## P7 — 纯英文界面 + 真实 App 图标与 90s 像素 Agent 辨识度优先于字母缩写占位
+- **规则**：当「用首字母方块临时占位图标并混杂中英文」与「OS 界面保持 100% 纯英文、为 Brave/Figma/Drive/GitHub 绘制高辨识度真实多色图标、为 Agent Skills 打造 90 年代 16-bit 复古像素精灵图标」发生冲突时，**选真实图标 + 复古像素 Agent 视觉体系**，因为这决定了 iPadOS 的第一眼品质与 Agent/App 之间的直觉区分。
+

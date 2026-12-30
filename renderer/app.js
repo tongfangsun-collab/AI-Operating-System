@@ -1,21 +1,13 @@
-const ICONS = {
-  cloudBlog: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a6 6 0 1 1 1.4-11.8A5 5 0 0 1 19.5 10a4.5 4.5 0 0 1-2 9z"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
-  portfolio: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg>',
-  brave: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6.5c0 4.5-3.2 7.5-7.5 8.5-4.3-1-7.5-4-7.5-8.5V6L12 3z"/><polygon points="12 8 15 12 12 16 9 12 12 8"/></svg>',
-  figma: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>',
-  drive: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
-  github: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7"/><path d="M8.5 6h4a3.5 3.5 0 0 1 3.5 3.5"/></svg>',
-  sheets: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="10" y1="4" x2="10" y2="20"/></svg>',
-  plus: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
-};
-
 const TINTS = {
-  blogBlue: 'linear-gradient(145deg, rgba(56, 189, 248, 0.58), rgba(37, 99, 235, 0.44))',
-  portfolioViolet: 'linear-gradient(145deg, rgba(167, 139, 250, 0.58), rgba(99, 102, 241, 0.44))',
-  braveOrange: 'linear-gradient(145deg, rgba(251, 146, 60, 0.68), rgba(239, 68, 68, 0.5))',
-  figmaRose: 'linear-gradient(145deg, rgba(251, 113, 133, 0.58), rgba(192, 38, 211, 0.44))',
-  driveAmber: 'linear-gradient(145deg, rgba(251, 191, 36, 0.56), rgba(16, 185, 129, 0.44))',
-  githubSlate: 'linear-gradient(145deg, rgba(148, 163, 184, 0.42), rgba(30, 41, 59, 0.55))'
+  blogBlue: 'linear-gradient(145deg, rgba(56, 189, 248, 0.56), rgba(37, 99, 235, 0.42))',
+  portfolioViolet: 'linear-gradient(145deg, rgba(167, 139, 250, 0.56), rgba(99, 102, 241, 0.42))',
+  braveGlass: 'linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(255, 115, 29, 0.22))',
+  figmaGlass: 'linear-gradient(145deg, rgba(44, 44, 52, 0.85), rgba(24, 24, 30, 0.78))',
+  driveGlass: 'linear-gradient(145deg, rgba(255, 255, 255, 0.38), rgba(226, 232, 240, 0.2))',
+  githubGlass: 'linear-gradient(145deg, rgba(36, 41, 47, 0.85), rgba(13, 17, 23, 0.82))',
+  sheetsGlass: 'linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(16, 185, 129, 0.22))',
+  figmaRose: 'linear-gradient(145deg, rgba(251, 113, 133, 0.46), rgba(168, 85, 247, 0.38))',
+  githubSlate: 'linear-gradient(145deg, rgba(148, 163, 184, 0.36), rgba(30, 41, 59, 0.52))'
 };
 
 let BACKEND_URL = 'http://127.0.0.1:8765';
@@ -26,22 +18,24 @@ let activeProject = null;
 let activeThreadId = null;
 let activeMcp = null;
 let activeWebview = null;
+let isLocalFigmaActive = false;
 let currentPageTitle = '';
 let currentPageUrl = '';
+let currentCustomSnippet = '';
 let activeSkillCategory = 'all';
 
 const mcpChats = {
-  brave: [{ role: 'agent', text: 'Brave live browser is ready. Type youtube.com or any URL in the address bar — I can read the live page context and help you right here.' }],
-  figma: [{ role: 'agent', text: 'Figma is loaded with persistent login. Open any file on the left and ask me to extract tokens or generate code.' }],
-  gdrive: [{ role: 'agent', text: 'Google Drive is loaded with persistent login. Open any document and ask me to summarize, rewrite, or export it.' }],
-  github: [{ role: 'agent', text: 'GitHub is loaded. Browse any repo or PR and ask me to review or summarize changes.' }],
+  brave: [{ role: 'agent', text: 'Brave live browser is ready. Type youtube.com or any URL in the address bar — I can read the live page and help you right here.' }],
+  figma: [{ role: 'agent', text: 'Local Figma Studio is open with zero login required. Drag or edit any layer on the canvas, or click "Export Code" / ask me to generate clean Tailwind/HTML.' }],
+  gdrive: [{ role: 'agent', text: 'Google Drive is loaded with your linked account session. Open any document and ask me to summarize, rewrite, or export it.' }],
+  github: [{ role: 'agent', text: 'GitHub is loaded with your linked account session. Browse any repo or PR and ask me to review or summarize changes.' }],
   gsheets: [{ role: 'agent', text: 'Google Sheets is loaded. Open a spreadsheet and ask me to write formulas or summarize tables.' }]
 };
 
 function updateClock() {
   const now = new Date();
   document.getElementById('status-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-  document.getElementById('status-date').textContent = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  document.getElementById('status-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 async function init() {
@@ -131,66 +125,54 @@ function renderHome() {
     recentEl.appendChild(btn);
   });
 
-  // Zone 1: My Projects
+  // Zone 1: My Projects (real graphical workspace icons)
   const projGrid = document.getElementById('projects-icon-grid');
   projGrid.innerHTML = '';
   projects.forEach(p => {
     projGrid.appendChild(makeHomeTile({
       name: p.name,
-      icon: p.icon || 'cloudBlog',
+      svg: window.APP_ICONS[p.icon] || window.APP_ICONS.cloudBlog,
       tint: p.tint || 'blogBlue',
       badge: String((p.threads || []).length),
-      title: `${p.fullTitle} • ${(p.skills || []).length} 个已挂载 Skills`,
+      title: `${p.fullTitle} • ${(p.skills || []).length} mounted skills`,
       onClick: () => openProject(p.id)
     }));
   });
   projGrid.appendChild(makeHomeTile({
-    name: 'Add Project',
-    icon: 'plus',
+    name: 'New Project',
+    svg: window.APP_ICONS.plus,
     tint: 'githubSlate',
     onClick: openAddProject
   }));
 
-  // Zone 2: My Mac Desktop MCP Apps
+  // Zone 2: Desktop MCP Apps (authentic multi-color vector icons!)
   const mcpGrid = document.getElementById('mcp-apps-grid');
   mcpGrid.innerHTML = '';
   (catalog.desktopMcpApps || []).forEach(m => {
     const isInstalled = installedMacApps.some(a => a.toLowerCase().includes((m.macAppMatch || '').toLowerCase()));
     mcpGrid.appendChild(makeHomeTile({
       name: m.name,
-      icon: m.icon,
+      svg: window.APP_ICONS[m.icon] || window.APP_ICONS.brave,
       tint: m.tint,
       liveDot: true,
-      title: `${m.fullTitle}${isInstalled ? ' (已安装在你的 Mac)' : ''} — ${m.summary}`,
+      title: `${m.fullTitle}${isInstalled ? ' (Installed on Mac)' : ''} — ${m.summary}`,
       onClick: () => openMcpApp(m.id)
     }));
   });
 
-  // Zone 3: Project Agent Skills Folders (4 semantic groups per P1)
+  // Zone 3: Project Agent Skills (90s 16-bit Retro Pixel-Art Sprites!)
   const skillsGrid = document.getElementById('skills-folders-grid');
   skillsGrid.innerHTML = '';
   (catalog.skillGroups || []).forEach(group => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'app-tile';
-    btn.title = `${group.label} (${group.count} skills): ${group.subtitle}`;
-    btn.onclick = () => openSkillsView(group.id);
-
-    const previewNames = (group.skills || []).slice(0, 4);
-    const miniHtml = previewNames
-      .map(n => `<div class="folder-mini-dot">${escapeHtml(n.slice(0, 2).toUpperCase())}</div>`)
-      .join('');
-
-    btn.innerHTML = `
-      <div class="app-squircle-wrap">
-        <div class="app-squircle" style="background: ${TINTS[group.tint] || TINTS.portfolioViolet};">
-          <div class="folder-mini-grid">${miniHtml}</div>
-        </div>
-        <span class="badge-count" style="background: rgba(15, 23, 42, 0.85);">${group.count}</span>
-      </div>
-      <span class="app-label">${escapeHtml(group.label)}</span>
-    `;
-    skillsGrid.appendChild(btn);
+    skillsGrid.appendChild(makeHomeTile({
+      name: group.label,
+      svg: window.getPixelSprite(group.pixelSprite || 'bot', 46),
+      tint: group.tint || 'portfolioViolet',
+      badge: String(group.count),
+      badgeDark: true,
+      title: `${group.label} (${group.count} skills): ${group.subtitle}`,
+      onClick: () => openSkillsView(group.id)
+    }));
   });
 
   // Dock
@@ -198,11 +180,11 @@ function renderHome() {
   const dm = document.getElementById('dock-mcps');
   dp.innerHTML = '';
   dm.innerHTML = '';
-  projects.slice(0, 3).forEach(p => dp.appendChild(makeDockBtn(p.fullTitle, p.icon || 'cloudBlog', p.tint || 'blogBlue', () => openProject(p.id))));
-  (catalog.desktopMcpApps || []).slice(0, 4).forEach(m => dm.appendChild(makeDockBtn(m.fullTitle, m.icon, m.tint, () => openMcpApp(m.id))));
+  projects.slice(0, 3).forEach(p => dp.appendChild(makeDockBtn(p.fullTitle, window.APP_ICONS[p.icon] || window.APP_ICONS.cloudBlog, p.tint || 'blogBlue', () => openProject(p.id))));
+  (catalog.desktopMcpApps || []).slice(0, 4).forEach(m => dm.appendChild(makeDockBtn(m.fullTitle, window.APP_ICONS[m.icon] || window.APP_ICONS.brave, m.tint, () => openMcpApp(m.id))));
 }
 
-function makeHomeTile({ name, icon, tint, badge, liveDot, title, onClick }) {
+function makeHomeTile({ name, svg, tint, badge, badgeDark, liveDot, title, onClick }) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'app-tile';
@@ -211,9 +193,9 @@ function makeHomeTile({ name, icon, tint, badge, liveDot, title, onClick }) {
   btn.innerHTML = `
     <div class="app-squircle-wrap">
       <div class="app-squircle" style="background: ${TINTS[tint] || TINTS.blogBlue};">
-        ${ICONS[icon] || ICONS.cloudBlog}
+        ${svg}
       </div>
-      ${badge ? `<span class="badge-count">${escapeHtml(badge)}</span>` : ''}
+      ${badge ? `<span class="badge-count" ${badgeDark ? 'style="background:rgba(15,23,42,0.88);"' : ''}>${escapeHtml(badge)}</span>` : ''}
       ${liveDot ? '<span class="badge-live"></span>' : ''}
     </div>
     <span class="app-label">${escapeHtml(name)}</span>
@@ -221,13 +203,13 @@ function makeHomeTile({ name, icon, tint, badge, liveDot, title, onClick }) {
   return btn;
 }
 
-function makeDockBtn(title, icon, tint, onClick) {
+function makeDockBtn(title, svg, tint, onClick) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'dock-btn';
   btn.title = title;
   btn.style.background = TINTS[tint] || TINTS.blogBlue;
-  btn.innerHTML = (ICONS[icon] || ICONS.cloudBlog).replaceAll('32', '26');
+  btn.innerHTML = svg.replace(/width="\d+"/, 'width="32"').replace(/height="\d+"/, 'height="32"');
   btn.onclick = onClick;
   return btn;
 }
@@ -247,7 +229,7 @@ function openProject(projectId, threadId = null) {
 
   const ic = document.getElementById('proj-header-icon');
   ic.style.background = TINTS[activeProject.tint] || TINTS.blogBlue;
-  ic.innerHTML = (ICONS[activeProject.icon] || ICONS.cloudBlog).replaceAll('32', '18');
+  ic.innerHTML = (window.APP_ICONS[activeProject.icon] || window.APP_ICONS.cloudBlog).replace(/width="\d+"/, 'width="20"').replace(/height="\d+"/, 'height="20"');
   document.getElementById('proj-header-title').textContent = activeProject.fullTitle;
   document.getElementById('proj-header-sub').textContent = activeProject.workspacePath || activeProject.subtitle;
 
@@ -262,13 +244,13 @@ function renderProjectMountedSkills() {
   el.innerHTML = '';
   const mounted = activeProject.skills || [];
   if (!mounted.length) {
-    el.innerHTML = '<span class="skill-pill">未挂载 Skills</span>';
+    el.innerHTML = '<span class="skill-pill">No mounted skills</span>';
     return;
   }
   mounted.forEach(s => {
     const span = document.createElement('span');
     span.className = 'skill-pill local';
-    span.textContent = `✦ ${s}`;
+    span.textContent = `★ ${s}`;
     el.appendChild(span);
   });
 }
@@ -326,9 +308,7 @@ async function createNewProjectThread() {
       renderHome();
       document.getElementById('proj-qa-input').focus();
     }
-  } catch (err) {
-    console.error(err);
-  }
+  } catch (err) { console.error(err); }
 }
 
 document.getElementById('proj-thread-search').addEventListener('input', e => renderProjectThreads(e.target.value));
@@ -364,14 +344,11 @@ document.getElementById('proj-qa-form').addEventListener('submit', async e => {
       bubbleEl.textContent = agentMsg.text;
       msgContainer.scrollTop = msgContainer.scrollHeight;
     },
-    err => {
-      agentMsg.text = err;
-      bubbleEl.textContent = err;
-    }
+    err => { agentMsg.text = err; bubbleEl.textContent = err; }
   );
 });
 
-// ==================== PROJECT AGENT SKILLS LIBRARY (P1 + P2 + G3) ====================
+// ==================== PROJECT AGENT SKILLS LIBRARY (Pure English + 90s Pixel Sprites) ====================
 function openSkillsView(categoryId = 'all') {
   activeSkillCategory = categoryId;
   closeAllViews();
@@ -384,7 +361,7 @@ function renderSkillsLibrary() {
   const tabsEl = document.getElementById('skills-category-tabs');
   tabsEl.innerHTML = '';
 
-  const tabs = [{ id: 'all', label: `全部 Skills (${(catalog.skills || []).length})` }]
+  const tabs = [{ id: 'all', label: `All Skills (${(catalog.skills || []).length})` }]
     .concat((catalog.skillGroups || []).map(g => ({ id: g.id, label: `${g.label} (${g.count})` })));
 
   tabs.forEach(t => {
@@ -414,21 +391,26 @@ function renderSkillsLibrary() {
     const card = document.createElement('div');
     card.className = 'skill-card';
     const isLocal = skill.scope === 'local' || skill.scope === 'workspace';
-    const scopeLabel = skill.scope === 'workspace' ? '项目本机 Skill' : isLocal ? '本机已安装' : '内置目录';
+    const scopeLabel = skill.scope === 'workspace' ? 'Workspace Skill' : isLocal ? 'Installed Locally' : 'Built-in Catalog';
 
     card.innerHTML = `
       <div class="skill-card-head">
-        <div>
-          <div style="font-size:15px; font-weight:600; color:#fff;">${escapeHtml(skill.name)}</div>
-          <div style="font-size:12px; color:#94a3b8; margin-top:2px;">${escapeHtml(skill.categoryLabel)} • 维护文档: ${escapeHtml(skill.artifact)}</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:42px; height:42px; border-radius:12px; background:rgba(255,255,255,0.08); border:0.5px solid rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            ${window.getPixelSprite(skill.pixelSprite || 'bot', 34)}
+          </div>
+          <div>
+            <div style="font-size:15px; font-weight:600; color:#fff;">${escapeHtml(skill.name)}</div>
+            <div style="font-size:12px; color:#94a3b8; margin-top:2px;">${escapeHtml(skill.categoryLabel)} • Artifact: ${escapeHtml(skill.artifact)}</div>
+          </div>
         </div>
         <span class="skill-pill ${isLocal ? 'local' : ''}">${scopeLabel}</span>
       </div>
       <div style="font-size:13px; color:#e2e8f0; line-height:1.5;">${escapeHtml(skill.shortPurpose)}</div>
-      <div style="font-size:12px; color:#94a3b8;"><strong>何时使用：</strong>${escapeHtml(skill.whenToUse)}</div>
-      <div class="mount-row" data-mount-skill="${escapeHtml(skill.name)}"></div>
+      <div style="font-size:12px; color:#94a3b8;"><strong>When to use:</strong> ${escapeHtml(skill.whenToUse)}</div>
+      <div class="mount-row"></div>
       <details>
-        <summary style="font-size:12px; color:#7dd3fc; cursor:pointer;">查看 SKILL.md 原文摘要</summary>
+        <summary style="font-size:12px; color:#7dd3fc; cursor:pointer;">Inspect SKILL.md excerpt</summary>
         <div class="skill-raw">${escapeHtml(skill.rawExcerpt || skill.description)}</div>
       </details>
     `;
@@ -439,7 +421,7 @@ function renderSkillsLibrary() {
       const mb = document.createElement('button');
       mb.type = 'button';
       mb.className = `mount-btn ${mounted ? 'mounted' : ''}`;
-      mb.textContent = mounted ? `✓ 已挂载到 ${p.name}` : `+ 挂载到 ${p.name}`;
+      mb.textContent = mounted ? `✓ Mounted on ${p.name}` : `+ Mount to ${p.name}`;
       mb.onclick = () => toggleSkillMount(p.id, skill.name, !mounted);
       mountRow.appendChild(mb);
     });
@@ -462,32 +444,65 @@ async function toggleSkillMount(projectId, skillName, enabled) {
       renderSkillsLibrary();
       renderHome();
     }
-  } catch (err) {
-    console.error(err);
-  }
+  } catch (err) { console.error(err); }
 }
 
 document.getElementById('skills-search-input').addEventListener('input', renderSkillsLibrary);
 
-// ==================== REAL ELECTRON WEBVIEW MCP APP ====================
+// ==================== MCP APP VIEW (Local Figma Studio OR Persistent WebView) ====================
 function openMcpApp(mcpId) {
   activeMcp = (catalog.desktopMcpApps || []).find(m => m.id === mcpId);
   if (!activeMcp) return;
   closeAllViews();
 
   const ic = document.getElementById('mcp-header-icon');
-  ic.style.background = TINTS[activeMcp.tint] || TINTS.braveOrange;
-  ic.innerHTML = (ICONS[activeMcp.icon] || ICONS.brave).replaceAll('32', '18');
+  ic.style.background = TINTS[activeMcp.tint] || TINTS.braveGlass;
+  ic.innerHTML = (window.APP_ICONS[activeMcp.icon] || window.APP_ICONS.brave).replace(/width="\d+"/, 'width="20"').replace(/height="\d+"/, 'height="20"');
   document.getElementById('mcp-header-title').textContent = activeMcp.fullTitle;
-  document.getElementById('mcp-header-sub').textContent = `Desktop MCP App • Session: ${activeMcp.partition}`;
   document.getElementById('ai-drawer-title').textContent = `${activeMcp.name} AI Dialog`;
 
-  mountWebview(activeMcp);
+  if (activeMcp.mode === 'local_figma_studio') {
+    mountLocalFigmaStudio();
+  } else {
+    mountWebview(activeMcp);
+  }
+
   renderMcpChat();
   document.getElementById('mcp-view').classList.add('open');
 }
 
+function mountLocalFigmaStudio() {
+  isLocalFigmaActive = true;
+  activeWebview = null;
+  document.getElementById('browser-toolbar').style.display = 'none';
+  document.getElementById('mcp-open-ext-btn').style.display = 'none';
+  document.getElementById('mcp-header-sub').textContent = 'Zero-Login Local Vector UI Studio';
+
+  const container = document.getElementById('webview-container');
+  container.innerHTML = '';
+  window.FigmaStudio.mount(container, {
+    onContextChange: ctx => {
+      currentPageTitle = ctx.title;
+      currentPageUrl = ctx.url;
+      currentCustomSnippet = ctx.snippet;
+      document.getElementById('ai-context-bar').textContent = ctx.title;
+    },
+    onAskAi: prompt => sendMcpAiPrompt(prompt)
+  });
+}
+
+window.switchFigmaToCloudWebview = function () {
+  if (!activeMcp) return;
+  mountWebview(activeMcp);
+};
+
 function mountWebview(mcp) {
+  isLocalFigmaActive = false;
+  currentCustomSnippet = '';
+  document.getElementById('browser-toolbar').style.display = 'flex';
+  document.getElementById('mcp-open-ext-btn').style.display = 'inline-flex';
+  document.getElementById('mcp-header-sub').textContent = `Account Session: ${mcp.partition}`;
+
   const container = document.getElementById('webview-container');
   container.innerHTML = '';
 
@@ -568,13 +583,11 @@ async function sendMcpAiPrompt(prompt) {
   list.push({ role: 'user', text: prompt });
   renderMcpChat();
 
-  let pageSnippet = '';
-  if (activeWebview && typeof activeWebview.executeJavaScript === 'function') {
+  let pageSnippet = currentCustomSnippet || '';
+  if (!isLocalFigmaActive && activeWebview && typeof activeWebview.executeJavaScript === 'function') {
     try {
       pageSnippet = await activeWebview.executeJavaScript('(document.body && document.body.innerText ? document.body.innerText.slice(0, 2200) : "")');
-    } catch {
-      pageSnippet = '';
-    }
+    } catch { pageSnippet = ''; }
   }
 
   const agentMsg = { role: 'agent', text: '' };
@@ -592,10 +605,7 @@ async function sendMcpAiPrompt(prompt) {
       bubbleEl.textContent = agentMsg.text;
       el.scrollTop = el.scrollHeight;
     },
-    err => {
-      agentMsg.text = err;
-      bubbleEl.textContent = err;
-    }
+    err => { agentMsg.text = err; bubbleEl.textContent = err; }
   );
 }
 
@@ -659,12 +669,12 @@ function renderSpotlight(q) {
   });
   (catalog.desktopMcpApps || []).forEach(m => {
     if (!low || m.name.toLowerCase().includes(low)) {
-      entries.push({ label: m.fullTitle, sub: 'Mac MCP App', onClick: () => openMcpApp(m.id) });
+      entries.push({ label: m.fullTitle, sub: 'Desktop MCP App', onClick: () => openMcpApp(m.id) });
     }
   });
   (catalog.skills || []).forEach(s => {
     if (!low || s.name.toLowerCase().includes(low) || (s.shortPurpose || '').toLowerCase().includes(low)) {
-      entries.push({ label: s.name, sub: `Project Skill • ${s.categoryLabel}`, onClick: () => openSkillsView(s.category) });
+      entries.push({ label: s.name, sub: `Project Agent • ${s.categoryLabel}`, onClick: () => openSkillsView(s.category) });
     }
   });
   entries.slice(0, 10).forEach(item => {

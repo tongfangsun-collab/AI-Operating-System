@@ -8,11 +8,11 @@
 </head>
 <body class="ipad-wallpaper">
 
-  <!-- ==================== iPadOS HOME SCREEN (3 Clear Zones per P1) ==================== -->
+  <!-- ==================== iPadOS HOME SCREEN (100% Pure English, 3 Clear Zones) ==================== -->
   <div id="home-screen">
     <header class="status-bar drag-region">
       <div class="status-group">
-        <span id="status-time" style="font-weight: 600;">22:18</span>
+        <span id="status-time" style="font-weight: 600;">22:26</span>
         <span id="status-date" style="opacity: 0.75;">Tue Dec 29</span>
       </div>
       <div class="status-group no-drag">
@@ -25,7 +25,7 @@
     </header>
 
     <main class="home-main">
-      <!-- Left Column: Recent Project Chats + Quick Taxonomy Legend -->
+      <!-- Left Column: Recent Chats + Zone 1 (My Projects) -->
       <div class="zones-stack">
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
@@ -38,28 +38,28 @@
         <!-- Zone 1: My Projects -->
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
-            <span class="zone-title">My Projects <span class="zone-tag">工作区 & 历史对话</span></span>
+            <span class="zone-title">My Projects <span class="zone-tag">Workspaces & History</span></span>
           </div>
           <div class="icon-grid" id="projects-icon-grid"></div>
         </section>
       </div>
 
-      <!-- Right Column: Clear Separation of Mac MCP Apps vs Project Agent Skills -->
+      <!-- Right Column: Zone 2 (Desktop MCP Apps) + Zone 3 (90s Pixel Project Agents) -->
       <div class="zones-stack">
-        <!-- Zone 2: My Mac Desktop MCP Apps -->
+        <!-- Zone 2: Desktop MCP Apps -->
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
-            <span class="zone-title">My Mac MCP Apps <span class="zone-tag">电脑端软件 • 真实网页</span></span>
-            <span class="zone-sub">点开直接操作，无需切出 App</span>
+            <span class="zone-title">Desktop MCP Apps <span class="zone-tag">Local Studio & Live Web</span></span>
+            <span class="zone-sub">Figma opens zero-login locally • Drive & GitHub link accounts</span>
           </div>
           <div class="icon-grid" id="mcp-apps-grid"></div>
         </section>
 
-        <!-- Zone 3: Project Agent Skills (Grouped iPadOS Folders) -->
+        <!-- Zone 3: Project Agent Skills (90s Retro Pixel Sprites) -->
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
-            <span class="zone-title">Project Agent Skills <span class="zone-tag">做项目所需能力 • 可挂载</span></span>
-            <button type="button" class="btn-glass" style="height:28px;" onclick="openSkillsView('all')">查看全部 Skills</button>
+            <span class="zone-title">Project Agent Skills <span class="zone-tag">90s Pixel Agents • Mountable</span></span>
+            <button type="button" class="btn-glass" style="height:28px;" onclick="openSkillsView('all')">Browse All Skills</button>
           </div>
           <div class="icon-grid" id="skills-folders-grid"></div>
         </section>
@@ -68,7 +68,7 @@
 
     <footer class="home-footer">
       <button id="spotlight-trigger" class="liquid-glass search-pill" type="button">
-        <span>Search Projects, Mac Apps & Skills</span>
+        <span>Search Projects, Apps & Agents</span>
         <span style="opacity: 0.6; font-family: ui-monospace, monospace;">⌘K</span>
       </button>
 
@@ -80,7 +80,7 @@
     </footer>
   </div>
 
-  <!-- ==================== 1. PROJECT SPLIT-VIEW (Chat History + Mounted Skills + SDK Q&A) ==================== -->
+  <!-- ==================== 1. PROJECT SPLIT-VIEW ==================== -->
   <div id="project-view" class="fullscreen-view">
     <div class="view-topbar liquid-glass-dark drag-region">
       <div class="topbar-left no-drag">
@@ -124,7 +124,7 @@
     </div>
   </div>
 
-  <!-- ==================== 2. REAL NATIVE WEBVIEW MCP APP ==================== -->
+  <!-- ==================== 2. MCP APP VIEW (Local Figma Studio OR Live WebView + AI Dialog) ==================== -->
   <div id="mcp-view" class="fullscreen-view">
     <div class="view-topbar liquid-glass-dark drag-region">
       <div class="topbar-left no-drag">
@@ -136,19 +136,19 @@
         </div>
       </div>
       <div class="status-group no-drag">
-        <button class="btn-glass" type="button" onclick="openCurrentExternally()">Open in Default Browser</button>
+        <button id="mcp-open-ext-btn" class="btn-glass" type="button" onclick="openCurrentExternally()">Open External</button>
         <button class="btn-primary" type="button" onclick="toggleAiDrawer()">AI Dialog</button>
       </div>
     </div>
 
     <div class="split-body">
       <div class="webview-stage">
-        <div class="browser-toolbar">
+        <div id="browser-toolbar" class="browser-toolbar">
           <button class="btn-glass" type="button" onclick="webviewBack()" title="Back">←</button>
           <button class="btn-glass" type="button" onclick="webviewForward()" title="Forward">→</button>
           <button class="btn-glass" type="button" onclick="webviewReload()" title="Reload">↻</button>
           <form id="url-form" class="url-form">
-            <input id="url-input" type="text" placeholder="Enter URL (e.g. youtube.com, figma.com, drive.google.com)" />
+            <input id="url-input" type="text" placeholder="Enter URL (e.g. youtube.com, drive.google.com)" />
           </form>
           <button class="btn-glass" type="button" onclick="quickGo('https://www.youtube.com')">YouTube</button>
         </div>
@@ -160,29 +160,29 @@
           <span id="ai-drawer-title" style="font-size: 13px; font-weight: 600;">AI Chat Dialog</span>
           <button class="btn-glass" style="height: 26px; padding: 0 8px;" type="button" onclick="toggleAiDrawer()">Hide</button>
         </div>
-        <div id="ai-context-bar" class="ai-context-bar">Loading page context...</div>
+        <div id="ai-context-bar" class="ai-context-bar">Ready</div>
         <div id="ai-messages" class="ai-messages"></div>
         <div id="ai-chips" class="ai-chips"></div>
         <form id="ai-form" style="padding: 12px; border-top: 0.5px solid var(--border-subtle); display: flex; gap: 8px;">
-          <input id="ai-input" class="text-input" type="text" placeholder="Ask AI to act on this page..." />
+          <input id="ai-input" class="text-input" type="text" placeholder="Ask AI to act on this workspace..." />
           <button type="submit" class="btn-primary">Ask</button>
         </form>
       </aside>
     </div>
   </div>
 
-  <!-- ==================== 3. PROJECT AGENT SKILLS LIBRARY VIEW ==================== -->
+  <!-- ==================== 3. PROJECT AGENT SKILLS LIBRARY ==================== -->
   <div id="skills-view" class="fullscreen-view">
     <div class="view-topbar liquid-glass-dark drag-region">
       <div class="topbar-left no-drag">
         <button class="btn-glass" type="button" onclick="closeAllViews()">‹ Home</button>
         <div>
           <div id="skills-view-title" style="font-size: 14px; font-weight: 600;">Project Agent Skills</div>
-          <div style="font-size: 11px; opacity: 0.68;">区分于电脑端 MCP 软件，这里是做项目时可一键挂载的 AI 专业能力</div>
+          <div style="font-size: 11px; opacity: 0.68;">Mountable 90s pixel agents & workflows for your Projects (distinct from Desktop MCP Apps)</div>
         </div>
       </div>
       <div class="status-group no-drag">
-        <input id="skills-search-input" class="text-input" style="width: 220px; height: 32px;" type="text" placeholder="搜索 Skill 名称或用途..." />
+        <input id="skills-search-input" class="text-input" style="width: 220px; height: 32px;" type="text" placeholder="Search agent skills..." />
       </div>
     </div>
 
@@ -196,7 +196,7 @@
   <div id="spotlight-modal" class="modal-backdrop">
     <div class="liquid-glass-dark modal-box">
       <div style="padding: 14px 16px; border-bottom: 0.5px solid var(--border-subtle); display: flex; gap: 10px;">
-        <input id="spotlight-input" class="text-input" type="text" placeholder="Search projects, Mac MCP apps, or Agent Skills..." />
+        <input id="spotlight-input" class="text-input" type="text" placeholder="Search projects, Desktop MCP apps, or Agent Skills..." />
       </div>
       <div id="spotlight-results" style="max-height: 340px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px;"></div>
     </div>
@@ -206,15 +206,17 @@
   <div id="add-project-modal" class="modal-backdrop">
     <form id="add-project-form" class="liquid-glass-dark modal-box" style="padding: 20px; display: flex; flex-direction: column; gap: 12px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 15px; font-weight: 600;">Add Local Project Icon</span>
+        <span style="font-size: 15px; font-weight: 600;">Add Local Project</span>
         <button type="button" class="btn-glass" onclick="closeAddProject()">Cancel</button>
       </div>
       <input id="new-proj-name" class="text-input" required type="text" placeholder="Project Name (e.g. my-saas-app)" />
-      <input id="new-proj-path" class="text-input" required type="text" placeholder="Local Workspace Path (e.g. ~/code/my-saas-app)" />
+      <input id="new-proj-path" class="text-input" required type="text" placeholder="Workspace Path (e.g. ~/code/my-saas-app)" />
       <button type="submit" class="btn-primary" style="justify-content: center; height: 40px;">Add to Home Screen</button>
     </form>
   </div>
 
+  <script src="./icons.js"></script>
+  <script src="./figma-studio.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

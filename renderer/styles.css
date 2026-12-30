@@ -834,3 +834,173 @@ html, body {
   border-radius: 24px;
   overflow: hidden;
 }
+
+
+/* ==================== LOCAL FIGMA STUDIO STYLES ==================== */
+.figma-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #1e1e1e;
+  color: #f1f5f9;
+}
+
+.figma-topbar {
+  height: 44px;
+  padding: 0 12px;
+  background: #2c2c2c;
+  border-bottom: 1px solid #111;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.figma-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.f-tool {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  background: #383838;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.f-tool:hover { background: #474747; }
+.f-tool.active, .f-tool.accent {
+  background: #0d99ff;
+  border-color: #38bdf8;
+  color: #fff;
+  font-weight: 600;
+}
+
+.figma-workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.figma-layers {
+  width: 190px;
+  background: #252525;
+  border-right: 1px solid #141414;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.figma-panel-title {
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.figma-layer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.f-layer-row {
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.f-layer-row:hover { background: rgba(255, 255, 255, 0.06); }
+.f-layer-row.active { background: rgba(13, 153, 255, 0.25); color: #fff; font-weight: 600; }
+
+.figma-canvas-area {
+  flex: 1;
+  position: relative;
+  overflow: auto;
+  background-color: #1a1b22;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+  user-select: none;
+}
+
+.f-node {
+  position: absolute;
+  cursor: move;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+.f-node.selected {
+  outline: 2px solid #0d99ff;
+  outline-offset: 2px;
+}
+
+.f-resize-handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 11px;
+  height: 11px;
+  background: #fff;
+  border: 2px solid #0d99ff;
+  border-radius: 2px;
+  cursor: nwse-resize;
+}
+
+.figma-inspector {
+  width: 220px;
+  background: #252525;
+  border-left: 1px solid #141414;
+  padding-bottom: 14px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.f-prop-group {
+  padding: 8px 12px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.f-prop-grid {
+  padding: 8px 12px 2px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.figma-inspector label {
+  font-size: 11px;
+  color: #94a3b8;
+}
+.figma-inspector input {
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 12px;
+  outline: none;
+}
+.figma-inspector input:focus { border-color: #0d99ff; }
