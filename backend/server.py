@@ -1,4 +1,4 @@
-"""FastAPI backend powered by the Google Antigravity Python SDK."""
+"""FastAPI backend powered by the Google Antigravity Python SDK + 1:1 History Mirror."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from backend import discovery, store
+from backend import discovery, history_sync, store
 
 try:
     from google.antigravity import Agent, CapabilitiesConfig, LocalAgentConfig
@@ -21,7 +21,7 @@ try:
 except ImportError:
     SDK_AVAILABLE = False
 
-app = FastAPI(title="Antigravity iPad OS Backend", version="0.2.0")
+app = FastAPI(title="Antigravity iPad OS Backend", version="0.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -40,6 +40,16 @@ class CreateProjectRequest(BaseModel):
 
 class CreateThreadRequest(BaseModel):
     title: str | None = None
+
+
+class ImportHistoryRequest(BaseModel):
+    content: str
+    format: str = "auto"
+    title: str | None = None
+
+
+class SyncHistoryRequest(BaseModel):
+    extraRoot: str | None = None
 
 
 class ToggleSkillRequest(BaseModel):
@@ -88,7 +98,20 @@ def get_catalog() -> dict[str, Any]:
 
 @app.get("/api/projects")
 def get_projects() -> dict[str, Any]:
-    return store.load_data()
+    return store.load_projects_with_mirror()
+
+
+@app.get("/api/history")
+def get_history_status() -> dict[str, Any]:
+    data = store.load_data()
+    return history_sync.sync_local_antigravity_history(data.get("projects", []))
+
+
+@app.post("/api/history/sync")
+def trigger_history_sync(req: SyncHistoryRequest) -> dict[str, Any]:
+    if req.extraRoot and req.extraRoot.strip():
+        history_sync.add_sync_root(req.extraRoot.strip())
+    return store.load_projects_with_mirror()
 
 
 @app.post("/api/projects")
@@ -102,6 +125,14 @@ def create_project_thread(project_id: str, req: CreateThreadRequest) -> dict[str
     thread = store.create_thread(project_id, req.title)
     if not thread:
         raise HTTPException(status_code=404, detail="Project not found")
+    return {"thread": thread}
+
+
+@app.post("/api/projects/{project_id}/import-history")
+def import_project_history(project_id: str, req: ImportHistoryRequest) -> dict[str, Any]:
+    thread = store.import_thread(project_id, req.content, fmt=req.format, title=req.title)
+    if not thread:
+        raise HTTPException(status_code=400, detail="Could not parse transcript content or project not found")
     return {"thread": thread}
 
 
@@ -120,7 +151,7 @@ def get_mcp_config() -> dict[str, Any]:
 
 def _build_system_and_prompt(req: ChatStreamRequest) -> tuple[str, str]:
     history_lines = []
-    for msg in req.history[-12:]:
+    for msg in req.history[-16:]:
         speaker = "User" if msg.role == "user" else "Assistant"
         history_lines.append(f"{speaker}: {msg.text}")
     history_block = "\n".join(history_lines)
@@ -162,7 +193,6 @@ def _build_system_and_prompt(req: ChatStreamRequest) -> tuple[str, str]:
 
 
 async def _stream_agent_response(req: ChatStreamRequest) -> AsyncGenerator[str, None]:
-    # Persist user turn if inside a project thread
     if req.mode == "project" and req.projectId and req.threadId:
         store.append_message(req.projectId, req.threadId, "user", req.prompt)
 

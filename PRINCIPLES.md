@@ -26,3 +26,14 @@
 ## P7 — 纯英文界面 + 真实 App 图标与 90s 像素 Agent 辨识度优先于字母缩写占位
 - **规则**：当「用首字母方块临时占位图标并混杂中英文」与「OS 界面保持 100% 纯英文、为 Brave/Figma/Drive/GitHub 绘制高辨识度真实多色图标、为 Agent Skills 打造 90 年代 16-bit 复古像素精灵图标」发生冲突时，**选真实图标 + 复古像素 Agent 视觉体系**，因为这决定了 iPadOS 的第一眼品质与 Agent/App 之间的直觉区分。
 
+## P8 — 真实可用 App 引擎优先于静态 UI 演示假界面
+- **规则**：当「用假卡片/假列表模拟 Brave、Figma、Google Drive 的外观」与「在 Electron 中通过持久化 `<webview>` + Chrome User-Agent + OAuth 弹窗放行 + 真实 Brave Shields 广告拦截 + 真实文件下载，让三个 App 像真实桌面应用一样可登录、多标签浏览、矢量绘图导出」发生冲突时，**选真实可用 App 引擎**，因为用户要把 Antigravity iPad OS 当作日常工作桌面而不是静态演示稿。
+- **反例**：在 Brave 里只能点两个写死的演示网页，或在 Google Drive 里显示编造的假文件列表。
+
+## P9 — 100% 忠实镜像真实 Antigravity 对话历史优先于编造示例数据
+- **规则**：当「用人工编造的示例聊天记录填满 `TF-personal-blog` 和 `tongfang.github.io` 显得好看」与「100% 忠实读取 Mac 本地 `~/.gemini/` 真实 `transcript.jsonl`/SQLite/`agy` 记录，并对纯云端 Remote Agents 提供一键直连真实 `antigravity.google` 登录视图与原样导入，绝不拿假数据冒充真实历史」发生冲突时，**选 100% 忠实镜像与透明状态**，因为虚假的对话上下文会直接破坏信任与后续问答准确性。
+
+## P10 — 底部高频 Dock 快捷直达优先于极简空白底栏
+- **规则**：当「为了极简留白去掉底部 Dock 栏（如旧版 Prototype A 底部的说明横条）」与「保留并精修 macOS/iPadOS 悬浮 Liquid Glass Dock（高频 Projects | 分隔线 | Brave/Figma/Drive/GitHub/Sheets | Pixel Agents），带悬停放大与运行状态点」发生冲突时，**选底部高频 Dock**，因为高频 App 一键直达是 OS 级操作效率的核心肌肉记忆。
+
+

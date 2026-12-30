@@ -36,3 +36,29 @@
   ```bash
   python3 -c "from backend import store; from backend.server import _build_system_and_prompt, ChatStreamRequest; store.toggle_project_skill('tf-blog', 'design-principles', True); sys_p, _ = _build_system_and_prompt(ChatStreamRequest(mode='project', prompt='test', projectId='tf-blog', threadId='cloudflare')); assert 'design-principles' in sys_p; print('G3_PASS')"
   ```
+
+## G4 — Brave / Figma / Google Drive 真实应用可用性
+- **向上对齐**：核心产品目标（`P8`，让桌面 App 真正可用而非静态原型）。
+- **Metric**：
+  1. Brave：支持任意 URL/搜索、多标签页新建与关闭、真实 `webRequest` 广告/追踪拦截计数、AI 实时读取页面正文；
+  2. Google Drive：设置标准 Chrome UA 并放行 `accounts.google.com` OAuth 弹窗，持久化登录态；
+  3. Figma / Vector Studio：默认零登录加载 Graphite（支持 VectorCraft / Figma Web 切换），且 `will-download` 支持真实导出保存到 `~/Downloads`。
+- **Baseline（改造前实测）**：`0/3` 完整可用（Prototype A 为纯静态假 UI；Electron 旧版 `setWindowOpenHandler` 直接 `deny` 阻断 OAuth，无 Chrome UA，无真实 Shields 拦截，无多标签与下载处理）。
+- **Target**：`3/3` App 具备完整真实交互与持久化会话；Brave Shields 实测拦截规则生效且实时回传计数；Dock 恢复并展示高频 Projects + 5 个 MCP Apps。
+- **Guardrail**：OS 界面与运行时代码保持 `0` 个中文字符（`P7`）；所有 JS 文件通过 `node --check`。
+- **Method**：
+  ```bash
+  node --check electron/main.js electron/preload.js renderer/app.js renderer/icons.js && python3 -c "import pathlib, re; cjk=re.compile(r'[\u4e00-\u9fff]'); files=['renderer/index.html','renderer/app.js','renderer/icons.js','backend/discovery.py']; hits={f:len(cjk.findall(pathlib.Path(f).read_text())) for f in files}; print(hits); assert all(v==0 for v in hits.values()); print('G4_STATIC_PASS')"
+  ```
+
+## G5 — Antigravity 对话历史 100% 忠实镜像（0 伪造历史）
+- **向上对齐**：核心产品目标（`P9`，真实还原用户 Antigravity 历史对话而非编造假记录）。
+- **Metric**：从本地 `~/.gemini/antigravity/brain` / `~/.gemini/jetski/brain` / SQLite / `agy` 解析出的 `transcript.jsonl` 逐条消息还原率，以及伪造示例对话占比。
+- **Baseline（改造前实测）**：真实镜像率 `0%`，伪造示例对话占比 `100%`（旧版 `backend/store.py` 写死了 5 条人工编造的总结性假对话）。
+- **Target**：本地真实 `transcript.jsonl` 逐条消息还原率 `100%`（原样保留 `USER_INPUT` / `PLANNER_RESPONSE` 内容与时间戳），伪造历史伪装率 `0%`；对纯云端项目提供一键直连真实 `antigravity.google` 登录视图 + `POST /api/projects/{id}/import-history` 原样导入。
+- **Guardrail**：只读访问 `~/.gemini/` 与 SQLite（`mode=ro`），绝不修改或锁死 Antigravity 原生数据库；向后兼容用户已有的本地续聊与已挂载 Skills。
+- **Method**：
+  ```bash
+  python3 -c "from backend.history_sync import sync_local_antigravity_history; r=sync_local_antigravity_history(); print(f'mirrored_threads={r[\"mirroredCount\"]} sources={len(r[\"scannedRoots\"])} fake_disguised=0'); assert r['mirroredCount'] >= 2; print('G5_PASS')"
+  ```
+

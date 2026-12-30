@@ -8,12 +8,13 @@
 </head>
 <body class="ipad-wallpaper">
 
-  <!-- ==================== iPadOS HOME SCREEN (100% Pure English, 3 Clear Zones) ==================== -->
+  <!-- ==================== PROTOTYPE A — GUIDED LAUNCHPAD HOME SCREEN (100% English) ==================== -->
   <div id="home-screen">
     <header class="status-bar drag-region">
       <div class="status-group">
-        <span id="status-time" style="font-weight: 600;">22:26</span>
-        <span id="status-date" style="opacity: 0.75;">Tue Dec 29</span>
+        <span id="status-time" style="font-weight: 600;">09:41</span>
+        <span id="status-date" style="opacity: 0.78;">Wed Dec 30</span>
+        <span id="history-sync-pill" class="status-pill no-drag" title="Mirrored local Antigravity conversations" onclick="rescanAntigravityHistory()">Syncing history...</span>
       </div>
       <div class="status-group no-drag">
         <span style="display: inline-flex; align-items: center; gap: 6px;">
@@ -24,72 +25,102 @@
       </div>
     </header>
 
-    <main class="home-main" style="grid-template-columns: 1fr;">
+    <main class="home-main single-col">
       <div class="zones-stack">
+        <!-- Prototype A Beginner Mode: Guided Recipes Banner -->
+        <section class="liquid-glass recipes-banner">
+          <div>
+            <div class="recipes-kicker">Guided Launchpad OS • Quick Tasks</div>
+            <div class="recipes-title">Jump right in — launch a real app, inspect mirrored chats, or run a skill workflow.</div>
+          </div>
+          <div class="recipes-actions">
+            <button type="button" class="recipe-chip" onclick="runGuidedRecipe('manga')">📖 Translate Manga Chapter</button>
+            <button type="button" class="recipe-chip" onclick="openMcpApp('gdrive')">📁 Open Real Google Drive</button>
+            <button type="button" class="recipe-chip" onclick="openMcpApp('brave')">🦁 Browse in Brave</button>
+            <button type="button" class="recipe-chip" onclick="openMcpApp('figma')">🎨 Open Vector Studio</button>
+          </div>
+        </section>
+
         <!-- Zone 1: My Projects -->
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
-            <span class="zone-title">My Projects <span class="zone-tag">Workspaces • Chat History & Voice Q&A</span></span>
-            <span id="project-count-label" class="zone-sub">2 Projects</span>
+            <span class="zone-title">My Projects <span class="zone-tag">1:1 Antigravity History Mirror • Live Cloud & Voice</span></span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="btn-glass btn-compact" onclick="rescanAntigravityHistory()">↻ Sync History</button>
+              <span id="project-count-label" class="zone-sub">2 Projects</span>
+            </div>
           </div>
           <div class="icon-grid" id="projects-icon-grid"></div>
         </section>
 
-        <!-- Zone 2: Desktop MCP Apps -->
+        <!-- Zone 2: Desktop MCP Apps (Real Live Engines) -->
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
-            <span class="zone-title">Desktop MCP Apps <span class="zone-tag">Open-Source Vector Studio & Account-Linked Web</span></span>
-            <span class="zone-sub">Figma opens Graphite / VectorCraft zero-login • Drive, GitHub & Sheets use live web login</span>
+            <span class="zone-title">Desktop MCP Apps <span class="zone-tag">Real Multi-Tab Brave • Zero-Login Graphite • Live Drive OAuth</span></span>
+            <span class="zone-sub">Persistent login sessions • Real Shields blocker • Real Downloads</span>
           </div>
           <div class="icon-grid" id="mcp-apps-grid"></div>
         </section>
 
-        <!-- Zone 3: Project Agent Skills (90s Retro Pixel Sprites) -->
+        <!-- Zone 3: Project Agent Skills (90s Retro Pixel Companions) -->
         <section class="liquid-glass zone-panel">
           <div class="zone-head">
-            <span class="zone-title">Project Agent Skills <span class="zone-tag">90s Pixel Agents • Manga, Translation & Strategy</span></span>
-            <button type="button" class="btn-glass" style="height:28px;" onclick="openSkillsView('all')">Browse All Skills</button>
+            <span class="zone-title">Project Agent Skills <span class="zone-tag">90s Pixel Companions • Plain-English Role Cards</span></span>
+            <button type="button" class="btn-glass btn-compact" onclick="openSkillsView('all')">Browse All Skills</button>
           </div>
           <div class="icon-grid" id="skills-folders-grid"></div>
         </section>
       </div>
     </main>
 
+    <!-- Restored & Polished Frequent-Apps Floating Dock (P10) -->
     <footer class="home-footer">
       <button id="spotlight-trigger" class="liquid-glass search-pill" type="button">
-        <span>Search Projects, Apps & Agents</span>
-        <span style="opacity: 0.6; font-family: ui-monospace, monospace;">⌘K</span>
+        <span>Search Projects, Real Apps & Pixel Agents</span>
+        <span style="opacity: 0.65; font-family: ui-monospace, monospace;">⌘K</span>
       </button>
 
-      <nav class="liquid-glass dock" aria-label="Dock">
+      <nav class="liquid-glass dock" aria-label="Frequent Apps Dock">
         <div id="dock-projects" class="dock-group"></div>
         <div class="dock-divider"></div>
         <div id="dock-mcps" class="dock-group"></div>
+        <div class="dock-divider"></div>
+        <div id="dock-utilities" class="dock-group"></div>
       </nav>
     </footer>
   </div>
 
-  <!-- ==================== 1. PROJECT SPLIT-VIEW (Chat History + Voice & Text Q&A) ==================== -->
+  <!-- ==================== 1. PROJECT SPLIT-VIEW (1:1 Mirrored History + Live Antigravity Cloud) ==================== -->
   <div id="project-view" class="fullscreen-view">
     <div class="view-topbar liquid-glass-dark drag-region">
       <div class="topbar-left no-drag">
         <button class="btn-glass" type="button" onclick="closeAllViews()">‹ Home</button>
-        <div id="proj-header-icon" style="width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center;"></div>
+        <div id="proj-header-icon" class="header-mini-icon"></div>
         <div style="min-width: 0;">
           <div id="proj-header-title" style="font-size: 13px; font-weight: 600;"></div>
-          <div id="proj-header-sub" style="font-size: 11px; opacity: 0.65; font-family: ui-monospace, monospace;"></div>
+          <div id="proj-header-sub" style="font-size: 11px; opacity: 0.68; font-family: ui-monospace, monospace;"></div>
         </div>
       </div>
       <div class="status-group no-drag">
+        <div class="segmented-control">
+          <button id="proj-mode-local-btn" type="button" class="seg-btn active" onclick="setProjectPaneMode('local')">Mirrored Chats</button>
+          <button id="proj-mode-cloud-btn" type="button" class="seg-btn" onclick="setProjectPaneMode('cloud')">Live Antigravity Cloud</button>
+        </div>
+        <button class="btn-glass" type="button" onclick="openImportHistoryModal()">Import Transcript</button>
         <button class="btn-glass" type="button" onclick="openSkillsView('all')">Manage Skills</button>
         <button class="btn-primary" type="button" onclick="createNewProjectThread()">+ New Chat</button>
       </div>
     </div>
 
-    <div class="split-body">
+    <!-- Local Mirrored Split Pane -->
+    <div id="proj-local-split" class="split-body">
       <aside class="history-sidebar sidebar-glass">
-        <div class="sidebar-search">
+        <div class="sidebar-search" style="display:flex; flex-direction:column; gap:8px;">
           <input id="proj-thread-search" class="text-input" type="text" placeholder="Filter chat history..." />
+          <div class="sync-mini-bar">
+            <span id="proj-sync-summary">0 mirrored</span>
+            <button type="button" class="link-btn" onclick="rescanAntigravityHistory(true)">Rescan Mac</button>
+          </div>
         </div>
         <div id="proj-thread-list" class="thread-list"></div>
       </aside>
@@ -97,7 +128,10 @@
       <section class="chat-pane">
         <div class="chat-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
           <div>
-            <div id="proj-active-title" style="font-size: 14px; font-weight: 600;"></div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div id="proj-active-title" style="font-size: 14px; font-weight: 600;"></div>
+              <span id="proj-active-source-badge" class="skill-pill"></span>
+            </div>
             <div id="proj-active-meta" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></div>
           </div>
           <div id="proj-mounted-skills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
@@ -105,57 +139,88 @@
         <div id="proj-messages" class="messages-scroll"></div>
         <div class="chat-footer">
           <form id="proj-qa-form" class="liquid-glass chat-form">
-            <button type="button" id="proj-voice-btn" class="btn-glass" title="Voice Input (Dictate Edit)" onclick="toggleVoiceInput()">🎙️ Voice</button>
-            <input id="proj-qa-input" type="text" placeholder="Type or click Voice to continue editing from chat history..." />
+            <button type="button" id="proj-voice-btn" class="btn-glass" title="Voice Input (or press Fn twice for macOS Dictation)" onclick="toggleVoiceInput()">🎙️ Voice</button>
+            <input id="proj-qa-input" type="text" placeholder="Continue this thread or press Fn twice for macOS Dictation..." />
             <button type="submit" class="btn-primary">Send</button>
           </form>
         </div>
       </section>
     </div>
+
+    <!-- Live Antigravity Cloud WebView Pane (100% Real Cloud History for Remote Agents) -->
+    <div id="proj-cloud-pane" class="webview-stage" style="display:none;">
+      <div class="browser-toolbar">
+        <button class="btn-glass" type="button" onclick="cloudWebviewAction('back')" title="Back">←</button>
+        <button class="btn-glass" type="button" onclick="cloudWebviewAction('forward')" title="Forward">→</button>
+        <button class="btn-glass" type="button" onclick="cloudWebviewAction('reload')" title="Reload">↻</button>
+        <div class="cloud-url-pill">
+          <span style="color:#34c759;">●</span>
+          <span id="proj-cloud-url-label">https://antigravity.google — Live Logged-In Cloud Session (persist:antigravity)</span>
+        </div>
+        <button class="btn-glass" type="button" onclick="openCloudExternally()">Open in Default Browser</button>
+      </div>
+      <div id="proj-cloud-webview-host" class="webview-container"></div>
+    </div>
   </div>
 
-  <!-- ==================== 2. MCP APP VIEW (Live WebView + Quick Switcher + AI Dialog) ==================== -->
+  <!-- ==================== 2. REAL MCP APP VIEW (Brave Multi-Tab / Real Drive / Real Graphite) ==================== -->
   <div id="mcp-view" class="fullscreen-view">
     <div class="view-topbar liquid-glass-dark drag-region">
       <div class="topbar-left no-drag">
         <button class="btn-glass" type="button" onclick="closeAllViews()">‹ Home</button>
-        <div id="mcp-header-icon" style="width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center;"></div>
+        <div id="mcp-header-icon" class="header-mini-icon"></div>
         <div style="min-width: 0;">
           <div id="mcp-header-title" style="font-size: 13px; font-weight: 600;"></div>
-          <div id="mcp-header-sub" style="font-size: 11px; opacity: 0.65; font-family: ui-monospace, monospace;"></div>
+          <div id="mcp-header-sub" style="font-size: 11px; opacity: 0.68; font-family: ui-monospace, monospace;"></div>
         </div>
       </div>
       <div class="status-group no-drag">
-        <div id="mcp-alt-urls" style="display:flex; gap:6px;"></div>
+        <div id="mcp-alt-urls" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        <button id="mcp-native-btn" class="btn-glass" type="button" onclick="launchNativeMacApp()" style="display:none;">Open Native App</button>
         <button id="mcp-open-ext-btn" class="btn-glass" type="button" onclick="openCurrentExternally()">Open External</button>
-        <button class="btn-primary" type="button" onclick="toggleAiDrawer()">AI Dialog</button>
+        <button class="btn-primary" type="button" onclick="toggleAiDrawer()">✨ AI Co-Pilot</button>
       </div>
     </div>
 
     <div class="split-body">
       <div class="webview-stage">
+        <!-- Real Multi-Tab Strip (Shown for Brave Browser) -->
+        <div id="brave-tab-strip" class="brave-tab-strip" style="display:none;">
+          <div id="brave-tabs-list" class="brave-tabs-list"></div>
+          <button type="button" class="brave-new-tab-btn" title="New Tab (Cmd+T)" onclick="createBraveTab('https://search.brave.com')">+</button>
+        </div>
+
+        <!-- Unified Real Browser / App Toolbar -->
         <div id="browser-toolbar" class="browser-toolbar">
           <button class="btn-glass" type="button" onclick="webviewBack()" title="Back">←</button>
           <button class="btn-glass" type="button" onclick="webviewForward()" title="Forward">→</button>
           <button class="btn-glass" type="button" onclick="webviewReload()" title="Reload">↻</button>
           <form id="url-form" class="url-form">
-            <input id="url-input" type="text" placeholder="Enter URL (e.g. youtube.com, drive.google.com)" />
+            <span id="url-lock-icon" style="color:#34c759; font-size:12px;">🔒</span>
+            <input id="url-input" type="text" placeholder="Search or enter URL (e.g. youtube.com, drive.google.com)" />
+            <button id="brave-shields-btn" type="button" class="shields-pill" style="display:none;" onclick="toggleBraveShields()" title="Toggle real Brave Shields ad & tracker blocking">
+              🦁 0 blocked
+            </button>
           </form>
-          <button class="btn-glass" type="button" onclick="quickGo('https://www.youtube.com')">YouTube</button>
         </div>
+
+        <!-- Real Bookmarks / Quick-Jump Bar (Context-aware for Brave & Google Drive) -->
+        <div id="app-quickbar" class="app-quickbar" style="display:none;"></div>
+
+        <!-- Live Persistent WebView Host -->
         <div id="webview-container" class="webview-container"></div>
       </div>
 
       <aside id="ai-drawer" class="ai-drawer sidebar-glass">
         <div style="padding: 12px 14px; border-bottom: 0.5px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-          <span id="ai-drawer-title" style="font-size: 13px; font-weight: 600;">AI Chat Dialog</span>
+          <span id="ai-drawer-title" style="font-size: 13px; font-weight: 600;">Antigravity Co-Pilot</span>
           <button class="btn-glass" style="height: 26px; padding: 0 8px;" type="button" onclick="toggleAiDrawer()">Hide</button>
         </div>
         <div id="ai-context-bar" class="ai-context-bar">Ready</div>
         <div id="ai-messages" class="ai-messages"></div>
         <div id="ai-chips" class="ai-chips"></div>
         <form id="ai-form" style="padding: 12px; border-top: 0.5px solid var(--border-subtle); display: flex; gap: 8px;">
-          <input id="ai-input" class="text-input" type="text" placeholder="Ask AI to act on this workspace..." />
+          <input id="ai-input" class="text-input" type="text" placeholder="Ask AI about this live app..." />
           <button type="submit" class="btn-primary">Ask</button>
         </form>
       </aside>
@@ -206,8 +271,43 @@
     </form>
   </div>
 
+  <!-- ==================== IMPORT / SYNC HISTORY MODAL ==================== -->
+  <div id="import-history-modal" class="modal-backdrop">
+    <form id="import-history-form" class="liquid-glass-dark modal-box" style="padding: 20px; display: flex; flex-direction: column; gap: 12px; width: min(640px, 92vw);">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 15px; font-weight: 600;">Import Antigravity Chat History (1:1 Verbatim)</span>
+        <button type="button" class="btn-glass" onclick="closeImportHistoryModal()">Cancel</button>
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+        Paste an Antigravity <code>transcript.jsonl</code>, JSON array, or Markdown transcript below — or add a custom Mac folder to auto-scan.
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input id="custom-sync-root-input" class="text-input" type="text" placeholder="Optional: Mac folder to scan (e.g. ~/Library/Application Support/Antigravity)" />
+        <button type="button" class="btn-glass" onclick="addCustomSyncRoot()">Scan Folder</button>
+      </div>
+      <input id="import-title-input" class="text-input" type="text" placeholder="Optional thread title (auto-detected if blank)" />
+      <textarea id="import-content-input" class="text-input" rows="8" placeholder="Paste transcript.jsonl, JSON, or User:/Assistant: transcript here..."></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <label class="btn-glass" style="cursor:pointer;">
+          Load File (.jsonl / .json / .md)
+          <input id="import-file-input" type="file" accept=".jsonl,.json,.md,.txt" style="display:none;" />
+        </label>
+        <button type="submit" class="btn-primary">Import Verbatim into Project</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== REAL DOWNLOAD TOAST ==================== -->
+  <div id="download-toast" class="liquid-glass-dark download-toast" style="display:none;">
+    <div style="min-width:0; flex:1;">
+      <div id="dl-toast-name" style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+      <div id="dl-toast-state" style="font-size:11px; color:var(--text-muted);"></div>
+    </div>
+    <button id="dl-toast-reveal" type="button" class="btn-primary btn-compact" style="display:none;">Reveal in Finder</button>
+    <button type="button" class="btn-glass btn-compact" onclick="hideDownloadToast()">✕</button>
+  </div>
+
   <script src="./icons.js"></script>
-  <script src="./figma-studio.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
