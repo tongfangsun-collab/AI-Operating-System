@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from backend import store
+from backend import discovery, store
 
 try:
     from google.antigravity import Agent, CapabilitiesConfig, LocalAgentConfig
@@ -21,7 +21,7 @@ try:
 except ImportError:
     SDK_AVAILABLE = False
 
-app = FastAPI(title="Antigravity iPad OS Backend", version="0.1.0")
+app = FastAPI(title="Antigravity iPad OS Backend", version="0.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -40,6 +40,11 @@ class CreateProjectRequest(BaseModel):
 
 class CreateThreadRequest(BaseModel):
     title: str | None = None
+
+
+class ToggleSkillRequest(BaseModel):
+    skillName: str
+    enabled: bool
 
 
 class ChatMessage(BaseModel):
@@ -64,30 +69,21 @@ def _sse(payload: dict[str, Any]) -> str:
     return f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
-def _discover_mcp_config() -> dict[str, Any]:
-    candidates = [
-        Path.home() / ".gemini" / "config" / "mcp_config.json",
-        Path.home() / ".gemini" / "antigravity" / "mcp_config.json",
-    ]
-    for path in candidates:
-        if path.exists():
-            try:
-                content = json.loads(path.read_text(encoding="utf-8"))
-                servers = list((content.get("mcpServers") or {}).keys())
-                return {"path": str(path), "servers": servers}
-            except Exception as exc:
-                return {"path": str(path), "servers": [], "error": str(exc)}
-    return {"path": None, "servers": []}
-
-
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "sdkInstalled": SDK_AVAILABLE,
         "apiKeyConfigured": bool(os.environ.get("GEMINI_API_KEY")),
-        "mcp": _discover_mcp_config(),
+        "mcp": discovery.discover_mcp_config(),
     }
+
+
+@app.get("/api/catalog")
+def get_catalog() -> dict[str, Any]:
+    data = store.load_data()
+    workspaces = [p.get("workspacePath", "") for p in data.get("projects", []) if p.get("workspacePath")]
+    return discovery.build_catalog(workspaces)
 
 
 @app.get("/api/projects")
@@ -109,9 +105,17 @@ def create_project_thread(project_id: str, req: CreateThreadRequest) -> dict[str
     return {"thread": thread}
 
 
+@app.post("/api/projects/{project_id}/skills")
+def update_project_skill(project_id: str, req: ToggleSkillRequest) -> dict[str, Any]:
+    skills = store.toggle_project_skill(project_id, req.skillName, req.enabled)
+    if skills is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return {"projectId": project_id, "skills": skills}
+
+
 @app.get("/api/mcp-config")
 def get_mcp_config() -> dict[str, Any]:
-    return _discover_mcp_config()
+    return discovery.discover_mcp_config()
 
 
 def _build_system_and_prompt(req: ChatStreamRequest) -> tuple[str, str]:
@@ -126,9 +130,15 @@ def _build_system_and_prompt(req: ChatStreamRequest) -> tuple[str, str]:
         proj = next((p for p in data["projects"] if p["id"] == req.projectId), None)
         workspace = proj["workspacePath"] if proj else str(Path.home())
         proj_title = proj["fullTitle"] if proj else (req.projectId or "Project")
+        mounted_skills = proj.get("skills", []) if proj else []
+        skills_note = (
+            f" Mounted project skills: {', '.join(mounted_skills)}."
+            if mounted_skills
+            else ""
+        )
         system_instructions = (
             f"You are Antigravity assisting the user inside project '{proj_title}' "
-            f"(workspace: {workspace}). Use the prior conversation history to give concise, "
+            f"(workspace: {workspace}).{skills_note} Use the prior conversation history to give concise, "
             "accurate follow-up answers and actionable next steps."
         )
     else:

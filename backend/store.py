@@ -23,6 +23,7 @@ def _default_data() -> dict[str, Any]:
                 "icon": "cloudBlog",
                 "tint": "blogBlue",
                 "mcps": ["github", "gdrive"],
+                "skills": ["design-principles", "project-goals", "empirical-research", "web-app-development"],
                 "threads": [
                     {
                         "id": "cloudflare",
@@ -87,6 +88,7 @@ def _default_data() -> dict[str, Any]:
                 "icon": "portfolio",
                 "tint": "portfolioViolet",
                 "mcps": ["github", "figma"],
+                "skills": ["design-principles", "project-goals", "empirical-research", "projectDlayout", "figma-design-to-code", "img2threejs"],
                 "threads": [
                     {
                         "id": "figma-preview",
@@ -133,7 +135,17 @@ def load_data() -> dict[str, Any]:
         save_data(data)
         return data
     try:
-        return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        # Backward-compatible backfill for existing data.json files (G3 guardrail)
+        changed = False
+        defaults_by_id = {p["id"]: p.get("skills", []) for p in _default_data()["projects"]}
+        for proj in data.get("projects", []):
+            if "skills" not in proj:
+                proj["skills"] = list(defaults_by_id.get(proj.get("id", ""), []))
+                changed = True
+        if changed:
+            save_data(data)
+        return data
     except Exception:
         data = _default_data()
         save_data(data)
@@ -178,6 +190,21 @@ def create_thread(project_id: str, title: str | None = None) -> dict[str, Any] |
             proj["threads"].insert(0, thread)
             save_data(data)
             return thread
+    return None
+
+
+def toggle_project_skill(project_id: str, skill_name: str, enabled: bool) -> list[str] | None:
+    data = load_data()
+    for proj in data.get("projects", []):
+        if proj["id"] == project_id:
+            skills = list(proj.get("skills", []))
+            if enabled and skill_name not in skills:
+                skills.append(skill_name)
+            elif not enabled and skill_name in skills:
+                skills.remove(skill_name)
+            proj["skills"] = skills
+            save_data(data)
+            return skills
     return None
 
 

@@ -5,6 +5,7 @@ const ICONS = {
   figma: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>',
   drive: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   github: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7"/><path d="M8.5 6h4a3.5 3.5 0 0 1 3.5 3.5"/></svg>',
+  sheets: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="10" y1="4" x2="10" y2="20"/></svg>',
   plus: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
 };
 
@@ -17,55 +18,9 @@ const TINTS = {
   githubSlate: 'linear-gradient(145deg, rgba(148, 163, 184, 0.42), rgba(30, 41, 59, 0.55))'
 };
 
-const MCP_APPS = [
-  {
-    id: 'brave',
-    name: 'Brave',
-    fullTitle: 'Brave Browser',
-    macAppMatch: 'Brave Browser',
-    partition: 'persist:brave',
-    defaultUrl: 'https://www.youtube.com',
-    icon: 'brave',
-    tint: 'braveOrange',
-    chips: ['Summarize this page', 'Extract key links', 'Explain this video/topic']
-  },
-  {
-    id: 'figma',
-    name: 'Figma',
-    fullTitle: 'Figma',
-    macAppMatch: 'Figma',
-    partition: 'persist:figma',
-    defaultUrl: 'https://www.figma.com',
-    icon: 'figma',
-    tint: 'figmaRose',
-    chips: ['Generate Tailwind CSS', 'Audit against Apple HIG', 'Extract design tokens']
-  },
-  {
-    id: 'gdrive',
-    name: 'Google Drive',
-    fullTitle: 'Google Drive',
-    macAppMatch: 'Google Drive',
-    partition: 'persist:gdrive',
-    defaultUrl: 'https://drive.google.com',
-    icon: 'drive',
-    tint: 'driveAmber',
-    chips: ['Summarize this document', 'Export to Markdown', 'List action items']
-  },
-  {
-    id: 'github',
-    name: 'GitHub',
-    fullTitle: 'GitHub',
-    macAppMatch: 'GitHub Desktop',
-    partition: 'persist:github',
-    defaultUrl: 'https://github.com/tongfangsun-collab',
-    icon: 'github',
-    tint: 'githubSlate',
-    chips: ['Review open PRs', 'Summarize recent commits', 'Check CI status']
-  }
-];
-
 let BACKEND_URL = 'http://127.0.0.1:8765';
 let projects = [];
+let catalog = { desktopMcpApps: [], skills: [], skillGroups: [], mcpConfig: { servers: [] } };
 let installedMacApps = [];
 let activeProject = null;
 let activeThreadId = null;
@@ -73,12 +28,14 @@ let activeMcp = null;
 let activeWebview = null;
 let currentPageTitle = '';
 let currentPageUrl = '';
+let activeSkillCategory = 'all';
 
 const mcpChats = {
   brave: [{ role: 'agent', text: 'Brave live browser is ready. Type youtube.com or any URL in the address bar — I can read the live page context and help you right here.' }],
   figma: [{ role: 'agent', text: 'Figma is loaded with persistent login. Open any file on the left and ask me to extract tokens or generate code.' }],
   gdrive: [{ role: 'agent', text: 'Google Drive is loaded with persistent login. Open any document and ask me to summarize, rewrite, or export it.' }],
-  github: [{ role: 'agent', text: 'GitHub is loaded. Browse any repo or PR and ask me to review or summarize changes.' }]
+  github: [{ role: 'agent', text: 'GitHub is loaded. Browse any repo or PR and ask me to review or summarize changes.' }],
+  gsheets: [{ role: 'agent', text: 'Google Sheets is loaded. Open a spreadsheet and ask me to write formulas or summarize tables.' }]
 };
 
 function updateClock() {
@@ -97,15 +54,14 @@ async function init() {
       const scan = await window.antigravityBridge.scanMacApps();
       installedMacApps = scan.installedApps || [];
       if (installedMacApps.length > 0) {
-        document.getElementById('mac-apps-badge').textContent = `${installedMacApps.length} Mac Apps Detected`;
+        document.getElementById('mac-apps-badge').textContent = `${installedMacApps.length} Mac Apps`;
       }
     } catch {
-      // Ignore if running outside Electron
+      // Ignore outside Electron
     }
   }
 
-  await refreshHealth();
-  await loadProjects();
+  await Promise.all([refreshHealth(), loadProjects(), loadCatalog()]);
   renderHome();
 }
 
@@ -123,11 +79,11 @@ async function refreshHealth() {
       txt.textContent = 'Set GEMINI_API_KEY';
     } else {
       dot.className = 'status-dot warn';
-      txt.textContent = 'Backend Connected (Install SDK)';
+      txt.textContent = 'Backend Connected';
     }
   } catch {
     dot.className = 'status-dot warn';
-    txt.textContent = 'Backend Offline (Run ./start-mac.sh)';
+    txt.textContent = 'Backend Offline';
   }
 }
 
@@ -137,17 +93,16 @@ async function loadProjects() {
     const data = await res.json();
     projects = data.projects || [];
   } catch {
-    projects = [
-      {
-        id: 'tf-blog',
-        name: 'TF-personal-blog',
-        fullTitle: 'TF-personal-blog-online/',
-        subtitle: 'Offline preview • Start backend to persist',
-        icon: 'cloudBlog',
-        tint: 'blogBlue',
-        threads: [{ id: 'cloudflare', title: 'Configure multiple Cloudflare...', time: '3d', preview: 'Start backend to sync history', messages: [] }]
-      }
-    ];
+    projects = [];
+  }
+}
+
+async function loadCatalog() {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/catalog`);
+    catalog = await res.json();
+  } catch {
+    catalog = { desktopMcpApps: [], skills: [], skillGroups: [], mcpConfig: { servers: [] } };
   }
 }
 
@@ -176,39 +131,67 @@ function renderHome() {
     recentEl.appendChild(btn);
   });
 
-  // Main icon grid
-  const grid = document.getElementById('home-icon-grid');
-  grid.innerHTML = '';
-
+  // Zone 1: My Projects
+  const projGrid = document.getElementById('projects-icon-grid');
+  projGrid.innerHTML = '';
   projects.forEach(p => {
-    grid.appendChild(makeHomeTile({
+    projGrid.appendChild(makeHomeTile({
       name: p.name,
       icon: p.icon || 'cloudBlog',
       tint: p.tint || 'blogBlue',
       badge: String((p.threads || []).length),
+      title: `${p.fullTitle} • ${(p.skills || []).length} 个已挂载 Skills`,
       onClick: () => openProject(p.id)
     }));
   });
-
-  MCP_APPS.forEach(m => {
-    const isInstalled = installedMacApps.some(a => a.toLowerCase().includes(m.macAppMatch.toLowerCase()));
-    grid.appendChild(makeHomeTile({
-      name: m.name,
-      icon: m.icon,
-      tint: m.tint,
-      liveDot: true,
-      title: isInstalled ? `${m.fullTitle} (Installed on Mac)` : m.fullTitle,
-      onClick: () => openMcpApp(m.id)
-    }));
-  });
-
-  // + Add Project button
-  grid.appendChild(makeHomeTile({
+  projGrid.appendChild(makeHomeTile({
     name: 'Add Project',
     icon: 'plus',
     tint: 'githubSlate',
     onClick: openAddProject
   }));
+
+  // Zone 2: My Mac Desktop MCP Apps
+  const mcpGrid = document.getElementById('mcp-apps-grid');
+  mcpGrid.innerHTML = '';
+  (catalog.desktopMcpApps || []).forEach(m => {
+    const isInstalled = installedMacApps.some(a => a.toLowerCase().includes((m.macAppMatch || '').toLowerCase()));
+    mcpGrid.appendChild(makeHomeTile({
+      name: m.name,
+      icon: m.icon,
+      tint: m.tint,
+      liveDot: true,
+      title: `${m.fullTitle}${isInstalled ? ' (已安装在你的 Mac)' : ''} — ${m.summary}`,
+      onClick: () => openMcpApp(m.id)
+    }));
+  });
+
+  // Zone 3: Project Agent Skills Folders (4 semantic groups per P1)
+  const skillsGrid = document.getElementById('skills-folders-grid');
+  skillsGrid.innerHTML = '';
+  (catalog.skillGroups || []).forEach(group => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'app-tile';
+    btn.title = `${group.label} (${group.count} skills): ${group.subtitle}`;
+    btn.onclick = () => openSkillsView(group.id);
+
+    const previewNames = (group.skills || []).slice(0, 4);
+    const miniHtml = previewNames
+      .map(n => `<div class="folder-mini-dot">${escapeHtml(n.slice(0, 2).toUpperCase())}</div>`)
+      .join('');
+
+    btn.innerHTML = `
+      <div class="app-squircle-wrap">
+        <div class="app-squircle" style="background: ${TINTS[group.tint] || TINTS.portfolioViolet};">
+          <div class="folder-mini-grid">${miniHtml}</div>
+        </div>
+        <span class="badge-count" style="background: rgba(15, 23, 42, 0.85);">${group.count}</span>
+      </div>
+      <span class="app-label">${escapeHtml(group.label)}</span>
+    `;
+    skillsGrid.appendChild(btn);
+  });
 
   // Dock
   const dp = document.getElementById('dock-projects');
@@ -216,7 +199,7 @@ function renderHome() {
   dp.innerHTML = '';
   dm.innerHTML = '';
   projects.slice(0, 3).forEach(p => dp.appendChild(makeDockBtn(p.fullTitle, p.icon || 'cloudBlog', p.tint || 'blogBlue', () => openProject(p.id))));
-  MCP_APPS.forEach(m => dm.appendChild(makeDockBtn(m.fullTitle, m.icon, m.tint, () => openMcpApp(m.id))));
+  (catalog.desktopMcpApps || []).slice(0, 4).forEach(m => dm.appendChild(makeDockBtn(m.fullTitle, m.icon, m.tint, () => openMcpApp(m.id))));
 }
 
 function makeHomeTile({ name, icon, tint, badge, liveDot, title, onClick }) {
@@ -225,7 +208,6 @@ function makeHomeTile({ name, icon, tint, badge, liveDot, title, onClick }) {
   btn.className = 'app-tile';
   if (title) btn.title = title;
   btn.onclick = onClick;
-
   btn.innerHTML = `
     <div class="app-squircle-wrap">
       <div class="app-squircle" style="background: ${TINTS[tint] || TINTS.blogBlue};">
@@ -251,8 +233,9 @@ function makeDockBtn(title, icon, tint, onClick) {
 }
 
 function closeAllViews() {
-  document.getElementById('project-view').classList.remove('open');
-  document.getElementById('mcp-view').classList.remove('open');
+  ['project-view', 'mcp-view', 'skills-view'].forEach(id => {
+    document.getElementById(id).classList.remove('open');
+  });
 }
 
 // ==================== PROJECT SPLIT-VIEW ====================
@@ -268,9 +251,26 @@ function openProject(projectId, threadId = null) {
   document.getElementById('proj-header-title').textContent = activeProject.fullTitle;
   document.getElementById('proj-header-sub').textContent = activeProject.workspacePath || activeProject.subtitle;
 
+  renderProjectMountedSkills();
   renderProjectThreads();
   renderProjectMessages();
   document.getElementById('project-view').classList.add('open');
+}
+
+function renderProjectMountedSkills() {
+  const el = document.getElementById('proj-mounted-skills');
+  el.innerHTML = '';
+  const mounted = activeProject.skills || [];
+  if (!mounted.length) {
+    el.innerHTML = '<span class="skill-pill">未挂载 Skills</span>';
+    return;
+  }
+  mounted.forEach(s => {
+    const span = document.createElement('span');
+    span.className = 'skill-pill local';
+    span.textContent = `✦ ${s}`;
+    el.appendChild(span);
+  });
 }
 
 function renderProjectThreads(q = '') {
@@ -305,10 +305,7 @@ function renderProjectMessages() {
 
   document.getElementById('proj-active-title').textContent = thread.title;
   document.getElementById('proj-active-meta').textContent = `${activeProject.fullTitle} • ${thread.time}`;
-
-  (thread.messages || []).forEach(m => {
-    el.appendChild(makeBubble(m.role, m.text));
-  });
+  (thread.messages || []).forEach(m => el.appendChild(makeBubble(m.role, m.text)));
   el.scrollTop = el.scrollHeight;
 }
 
@@ -341,7 +338,6 @@ document.getElementById('proj-qa-form').addEventListener('submit', async e => {
   const input = document.getElementById('proj-qa-input');
   const prompt = input.value.trim();
   if (!prompt || !activeProject) return;
-
   const thread = activeProject.threads.find(t => t.id === activeThreadId);
   if (!thread) return;
 
@@ -362,13 +358,7 @@ document.getElementById('proj-qa-form').addEventListener('submit', async e => {
   msgContainer.scrollTop = msgContainer.scrollHeight;
 
   await streamBackendChat(
-    {
-      mode: 'project',
-      prompt,
-      projectId: activeProject.id,
-      threadId: thread.id,
-      history: historySnapshot
-    },
+    { mode: 'project', prompt, projectId: activeProject.id, threadId: thread.id, history: historySnapshot },
     token => {
       agentMsg.text += token;
       bubbleEl.textContent = agentMsg.text;
@@ -381,22 +371,119 @@ document.getElementById('proj-qa-form').addEventListener('submit', async e => {
   );
 });
 
+// ==================== PROJECT AGENT SKILLS LIBRARY (P1 + P2 + G3) ====================
+function openSkillsView(categoryId = 'all') {
+  activeSkillCategory = categoryId;
+  closeAllViews();
+  document.getElementById('skills-search-input').value = '';
+  renderSkillsLibrary();
+  document.getElementById('skills-view').classList.add('open');
+}
+
+function renderSkillsLibrary() {
+  const tabsEl = document.getElementById('skills-category-tabs');
+  tabsEl.innerHTML = '';
+
+  const tabs = [{ id: 'all', label: `全部 Skills (${(catalog.skills || []).length})` }]
+    .concat((catalog.skillGroups || []).map(g => ({ id: g.id, label: `${g.label} (${g.count})` })));
+
+  tabs.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = t.id === activeSkillCategory ? 'btn-primary' : 'btn-glass';
+    b.textContent = t.label;
+    b.onclick = () => { activeSkillCategory = t.id; renderSkillsLibrary(); };
+    tabsEl.appendChild(b);
+  });
+
+  const q = (document.getElementById('skills-search-input').value || '').toLowerCase().trim();
+  const filtered = (catalog.skills || []).filter(s => {
+    if (activeSkillCategory !== 'all' && s.category !== activeSkillCategory) return false;
+    if (!q) return true;
+    return (
+      s.name.toLowerCase().includes(q) ||
+      (s.shortPurpose || '').toLowerCase().includes(q) ||
+      (s.whenToUse || '').toLowerCase().includes(q)
+    );
+  });
+
+  const grid = document.getElementById('skills-cards-grid');
+  grid.innerHTML = '';
+
+  filtered.forEach(skill => {
+    const card = document.createElement('div');
+    card.className = 'skill-card';
+    const isLocal = skill.scope === 'local' || skill.scope === 'workspace';
+    const scopeLabel = skill.scope === 'workspace' ? '项目本机 Skill' : isLocal ? '本机已安装' : '内置目录';
+
+    card.innerHTML = `
+      <div class="skill-card-head">
+        <div>
+          <div style="font-size:15px; font-weight:600; color:#fff;">${escapeHtml(skill.name)}</div>
+          <div style="font-size:12px; color:#94a3b8; margin-top:2px;">${escapeHtml(skill.categoryLabel)} • 维护文档: ${escapeHtml(skill.artifact)}</div>
+        </div>
+        <span class="skill-pill ${isLocal ? 'local' : ''}">${scopeLabel}</span>
+      </div>
+      <div style="font-size:13px; color:#e2e8f0; line-height:1.5;">${escapeHtml(skill.shortPurpose)}</div>
+      <div style="font-size:12px; color:#94a3b8;"><strong>何时使用：</strong>${escapeHtml(skill.whenToUse)}</div>
+      <div class="mount-row" data-mount-skill="${escapeHtml(skill.name)}"></div>
+      <details>
+        <summary style="font-size:12px; color:#7dd3fc; cursor:pointer;">查看 SKILL.md 原文摘要</summary>
+        <div class="skill-raw">${escapeHtml(skill.rawExcerpt || skill.description)}</div>
+      </details>
+    `;
+
+    const mountRow = card.querySelector('.mount-row');
+    projects.forEach(p => {
+      const mounted = (p.skills || []).includes(skill.name);
+      const mb = document.createElement('button');
+      mb.type = 'button';
+      mb.className = `mount-btn ${mounted ? 'mounted' : ''}`;
+      mb.textContent = mounted ? `✓ 已挂载到 ${p.name}` : `+ 挂载到 ${p.name}`;
+      mb.onclick = () => toggleSkillMount(p.id, skill.name, !mounted);
+      mountRow.appendChild(mb);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+async function toggleSkillMount(projectId, skillName, enabled) {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/projects/${projectId}/skills`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ skillName, enabled })
+    });
+    const data = await res.json();
+    const proj = projects.find(p => p.id === projectId);
+    if (proj && Array.isArray(data.skills)) {
+      proj.skills = data.skills;
+      renderSkillsLibrary();
+      renderHome();
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+document.getElementById('skills-search-input').addEventListener('input', renderSkillsLibrary);
+
 // ==================== REAL ELECTRON WEBVIEW MCP APP ====================
 function openMcpApp(mcpId) {
-  activeMcp = MCP_APPS.find(m => m.id === mcpId);
+  activeMcp = (catalog.desktopMcpApps || []).find(m => m.id === mcpId);
   if (!activeMcp) return;
   closeAllViews();
 
   const ic = document.getElementById('mcp-header-icon');
-  ic.style.background = TINTS[activeMcp.tint];
-  ic.innerHTML = ICONS[activeMcp.icon].replaceAll('32', '18');
+  ic.style.background = TINTS[activeMcp.tint] || TINTS.braveOrange;
+  ic.innerHTML = (ICONS[activeMcp.icon] || ICONS.brave).replaceAll('32', '18');
   document.getElementById('mcp-header-title').textContent = activeMcp.fullTitle;
-  document.getElementById('mcp-header-sub').textContent = `Session: ${activeMcp.partition}`;
+  document.getElementById('mcp-header-sub').textContent = `Desktop MCP App • Session: ${activeMcp.partition}`;
   document.getElementById('ai-drawer-title').textContent = `${activeMcp.name} AI Dialog`;
 
   mountWebview(activeMcp);
   renderMcpChat();
-
   document.getElementById('mcp-view').classList.add('open');
 }
 
@@ -437,16 +524,8 @@ function mountWebview(mcp) {
 function webviewBack() { if (activeWebview && activeWebview.canGoBack()) activeWebview.goBack(); }
 function webviewForward() { if (activeWebview && activeWebview.canGoForward()) activeWebview.goForward(); }
 function webviewReload() { if (activeWebview) activeWebview.reload(); }
-function quickGo(url) {
-  if (!activeWebview) return;
-  activeWebview.loadURL(url);
-  document.getElementById('url-input').value = url;
-}
-function openCurrentExternally() {
-  if (window.antigravityBridge && currentPageUrl) {
-    window.antigravityBridge.openExternal(currentPageUrl);
-  }
-}
+function quickGo(url) { if (activeWebview) { activeWebview.loadURL(url); document.getElementById('url-input').value = url; } }
+function openCurrentExternally() { if (window.antigravityBridge && currentPageUrl) window.antigravityBridge.openExternal(currentPageUrl); }
 
 document.getElementById('url-form').addEventListener('submit', e => {
   e.preventDefault();
@@ -461,14 +540,13 @@ document.getElementById('url-form').addEventListener('submit', e => {
   activeWebview.loadURL(raw);
 });
 
-function toggleAiDrawer() {
-  document.getElementById('ai-drawer').classList.toggle('hidden');
-}
+function toggleAiDrawer() { document.getElementById('ai-drawer').classList.toggle('hidden'); }
 
 function renderMcpChat() {
   const el = document.getElementById('ai-messages');
   el.innerHTML = '';
-  (mcpChats[activeMcp.id] || []).forEach(m => el.appendChild(makeBubble(m.role, m.text)));
+  const list = mcpChats[activeMcp.id] || (mcpChats[activeMcp.id] = []);
+  list.forEach(m => el.appendChild(makeBubble(m.role, m.text)));
   el.scrollTop = el.scrollHeight;
 
   const chips = document.getElementById('ai-chips');
@@ -485,7 +563,7 @@ function renderMcpChat() {
 
 async function sendMcpAiPrompt(prompt) {
   if (!prompt || !activeMcp) return;
-  const list = mcpChats[activeMcp.id];
+  const list = mcpChats[activeMcp.id] || (mcpChats[activeMcp.id] = []);
   const historySnapshot = [...list];
   list.push({ role: 'user', text: prompt });
   renderMcpChat();
@@ -508,15 +586,7 @@ async function sendMcpAiPrompt(prompt) {
   el.scrollTop = el.scrollHeight;
 
   await streamBackendChat(
-    {
-      mode: 'mcp',
-      prompt,
-      mcpApp: activeMcp.id,
-      pageUrl: currentPageUrl,
-      pageTitle: currentPageTitle,
-      pageSnippet,
-      history: historySnapshot
-    },
+    { mode: 'mcp', prompt, mcpApp: activeMcp.id, pageUrl: currentPageUrl, pageTitle: currentPageTitle, pageSnippet, history: historySnapshot },
     token => {
       agentMsg.text += token;
       bubbleEl.textContent = agentMsg.text;
@@ -538,7 +608,6 @@ document.getElementById('ai-form').addEventListener('submit', e => {
   sendMcpAiPrompt(val);
 });
 
-// ==================== SSE STREAMING HELPER ====================
 async function streamBackendChat(payload, onToken, onError) {
   try {
     const res = await fetch(`${BACKEND_URL}/api/chat/stream`, {
@@ -546,14 +615,10 @@ async function streamBackendChat(payload, onToken, onError) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    if (!res.ok || !res.body) {
-      onError(`Backend returned HTTP ${res.status}`);
-      return;
-    }
+    if (!res.ok || !res.body) { onError(`Backend HTTP ${res.status}`); return; }
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
-
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -569,22 +634,19 @@ async function streamBackendChat(payload, onToken, onError) {
       }
     }
   } catch (err) {
-    onError(`Could not reach local backend (${BACKEND_URL}). Start it with ./start-mac.sh.\n\nDetails: ${err.message}`);
+    onError(`Could not reach backend (${BACKEND_URL}): ${err.message}`);
   }
 }
 
 // ==================== SPOTLIGHT & ADD PROJECT ====================
 function openSpotlight() {
-  const m = document.getElementById('spotlight-modal');
-  m.classList.add('open');
+  document.getElementById('spotlight-modal').classList.add('open');
   const inp = document.getElementById('spotlight-input');
   inp.value = '';
   renderSpotlight('');
   inp.focus();
 }
-function closeSpotlight() {
-  document.getElementById('spotlight-modal').classList.remove('open');
-}
+function closeSpotlight() { document.getElementById('spotlight-modal').classList.remove('open'); }
 function renderSpotlight(q) {
   const el = document.getElementById('spotlight-results');
   el.innerHTML = '';
@@ -594,23 +656,22 @@ function renderSpotlight(q) {
     if (!low || p.name.toLowerCase().includes(low) || p.fullTitle.toLowerCase().includes(low)) {
       entries.push({ label: p.fullTitle, sub: 'Project', onClick: () => openProject(p.id) });
     }
-    (p.threads || []).forEach(t => {
-      if (low && t.title.toLowerCase().includes(low)) {
-        entries.push({ label: t.title, sub: p.fullTitle, onClick: () => openProject(p.id, t.id) });
-      }
-    });
   });
-  MCP_APPS.forEach(m => {
+  (catalog.desktopMcpApps || []).forEach(m => {
     if (!low || m.name.toLowerCase().includes(low)) {
-      entries.push({ label: m.fullTitle, sub: 'MCP App', onClick: () => openMcpApp(m.id) });
+      entries.push({ label: m.fullTitle, sub: 'Mac MCP App', onClick: () => openMcpApp(m.id) });
     }
   });
-
-  entries.slice(0, 8).forEach(item => {
+  (catalog.skills || []).forEach(s => {
+    if (!low || s.name.toLowerCase().includes(low) || (s.shortPurpose || '').toLowerCase().includes(low)) {
+      entries.push({ label: s.name, sub: `Project Skill • ${s.categoryLabel}`, onClick: () => openSkillsView(s.category) });
+    }
+  });
+  entries.slice(0, 10).forEach(item => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'thread-row';
-    b.innerHTML = `<div style="font-size:13px;font-weight:600;">${escapeHtml(item.label)}</div><div style="font-size:11px;opacity:0.6;">${escapeHtml(item.sub)}</div>`;
+    b.innerHTML = `<div style="font-size:13px;font-weight:600;">${escapeHtml(item.label)}</div><div style="font-size:11px;opacity:0.65;">${escapeHtml(item.sub)}</div>`;
     b.onclick = () => { closeSpotlight(); item.onClick(); };
     el.appendChild(b);
   });
@@ -620,9 +681,7 @@ function openAddProject() {
   document.getElementById('add-project-modal').classList.add('open');
   document.getElementById('new-proj-name').focus();
 }
-function closeAddProject() {
-  document.getElementById('add-project-modal').classList.remove('open');
-}
+function closeAddProject() { document.getElementById('add-project-modal').classList.remove('open'); }
 document.getElementById('add-project-form').addEventListener('submit', async e => {
   e.preventDefault();
   const name = document.getElementById('new-proj-name').value.trim();
@@ -635,13 +694,8 @@ document.getElementById('add-project-form').addEventListener('submit', async e =
       body: JSON.stringify({ name, workspacePath })
     });
     const data = await res.json();
-    if (data.project) {
-      projects.push(data.project);
-      renderHome();
-    }
-  } catch (err) {
-    console.error(err);
-  }
+    if (data.project) { projects.push(data.project); renderHome(); }
+  } catch (err) { console.error(err); }
   e.target.reset();
   closeAddProject();
 });
@@ -650,15 +704,9 @@ document.getElementById('spotlight-trigger').addEventListener('click', openSpotl
 document.getElementById('spotlight-input').addEventListener('input', e => renderSpotlight(e.target.value));
 document.getElementById('spotlight-modal').addEventListener('click', e => { if (e.target.id === 'spotlight-modal') closeSpotlight(); });
 document.getElementById('add-project-modal').addEventListener('click', e => { if (e.target.id === 'add-project-modal') closeAddProject(); });
-
 document.addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    openSpotlight();
-  } else if (e.key === 'Escape') {
-    closeSpotlight();
-    closeAddProject();
-  }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSpotlight(); }
+  else if (e.key === 'Escape') { closeSpotlight(); closeAddProject(); }
 });
 
 function makeBubble(role, text) {
@@ -672,11 +720,7 @@ function makeBubble(role, text) {
 }
 
 function escapeHtml(str) {
-  return String(str || '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+  return String(str || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
 init();

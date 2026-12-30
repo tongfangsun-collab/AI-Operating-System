@@ -8,39 +8,67 @@
 </head>
 <body class="ipad-wallpaper">
 
-  <!-- ==================== iPadOS HOME SCREEN ==================== -->
+  <!-- ==================== iPadOS HOME SCREEN (3 Clear Zones per P1) ==================== -->
   <div id="home-screen">
     <header class="status-bar drag-region">
       <div class="status-group">
-        <span id="status-time" style="font-weight: 600;">19:20</span>
-        <span id="status-date" style="opacity: 0.75;">Mon Dec 28</span>
+        <span id="status-time" style="font-weight: 600;">22:18</span>
+        <span id="status-date" style="opacity: 0.75;">Tue Dec 29</span>
       </div>
       <div class="status-group no-drag">
         <span style="display: inline-flex; align-items: center; gap: 6px;">
           <span id="sdk-status-dot" class="status-dot"></span>
           <span id="sdk-status-text">Connecting SDK...</span>
         </span>
-        <span id="mac-apps-badge" style="opacity: 0.72;"></span>
+        <span id="mac-apps-badge" style="opacity: 0.75;"></span>
       </div>
     </header>
 
     <main class="home-main">
-      <!-- Left: Recent Project Chats Widget -->
-      <section class="liquid-glass widget-card">
-        <div class="widget-header">
-          <span>Recent Project Chats</span>
-          <span id="project-count-label">2 Projects</span>
-        </div>
-        <div id="recent-chats-list" class="recent-list"></div>
-      </section>
+      <!-- Left Column: Recent Project Chats + Quick Taxonomy Legend -->
+      <div class="zones-stack">
+        <section class="liquid-glass zone-panel">
+          <div class="zone-head">
+            <span class="zone-title">Recent Project Chats</span>
+            <span id="project-count-label" class="zone-sub">2 Projects</span>
+          </div>
+          <div id="recent-chats-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </section>
 
-      <!-- Right: Projects & Native MCP Apps Grid -->
-      <section class="icon-grid" id="home-icon-grid"></section>
+        <!-- Zone 1: My Projects -->
+        <section class="liquid-glass zone-panel">
+          <div class="zone-head">
+            <span class="zone-title">My Projects <span class="zone-tag">工作区 & 历史对话</span></span>
+          </div>
+          <div class="icon-grid" id="projects-icon-grid"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Clear Separation of Mac MCP Apps vs Project Agent Skills -->
+      <div class="zones-stack">
+        <!-- Zone 2: My Mac Desktop MCP Apps -->
+        <section class="liquid-glass zone-panel">
+          <div class="zone-head">
+            <span class="zone-title">My Mac MCP Apps <span class="zone-tag">电脑端软件 • 真实网页</span></span>
+            <span class="zone-sub">点开直接操作，无需切出 App</span>
+          </div>
+          <div class="icon-grid" id="mcp-apps-grid"></div>
+        </section>
+
+        <!-- Zone 3: Project Agent Skills (Grouped iPadOS Folders) -->
+        <section class="liquid-glass zone-panel">
+          <div class="zone-head">
+            <span class="zone-title">Project Agent Skills <span class="zone-tag">做项目所需能力 • 可挂载</span></span>
+            <button type="button" class="btn-glass" style="height:28px;" onclick="openSkillsView('all')">查看全部 Skills</button>
+          </div>
+          <div class="icon-grid" id="skills-folders-grid"></div>
+        </section>
+      </div>
     </main>
 
     <footer class="home-footer">
       <button id="spotlight-trigger" class="liquid-glass search-pill" type="button">
-        <span>Search</span>
+        <span>Search Projects, Mac Apps & Skills</span>
         <span style="opacity: 0.6; font-family: ui-monospace, monospace;">⌘K</span>
       </button>
 
@@ -52,7 +80,7 @@
     </footer>
   </div>
 
-  <!-- ==================== 1. PROJECT SPLIT-VIEW (Chat History + Live SDK Q&A) ==================== -->
+  <!-- ==================== 1. PROJECT SPLIT-VIEW (Chat History + Mounted Skills + SDK Q&A) ==================== -->
   <div id="project-view" class="fullscreen-view">
     <div class="view-topbar liquid-glass-dark drag-region">
       <div class="topbar-left no-drag">
@@ -63,7 +91,8 @@
           <div id="proj-header-sub" style="font-size: 11px; opacity: 0.65; font-family: ui-monospace, monospace;"></div>
         </div>
       </div>
-      <div class="no-drag">
+      <div class="status-group no-drag">
+        <button class="btn-glass" type="button" onclick="openSkillsView('all')">Manage Skills</button>
         <button class="btn-primary" type="button" onclick="createNewProjectThread()">+ New Chat</button>
       </div>
     </div>
@@ -77,9 +106,12 @@
       </aside>
 
       <section class="chat-pane">
-        <div class="chat-header">
-          <div id="proj-active-title" style="font-size: 14px; font-weight: 600;"></div>
-          <div id="proj-active-meta" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></div>
+        <div class="chat-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div id="proj-active-title" style="font-size: 14px; font-weight: 600;"></div>
+            <div id="proj-active-meta" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></div>
+          </div>
+          <div id="proj-mounted-skills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
         </div>
         <div id="proj-messages" class="messages-scroll"></div>
         <div class="chat-footer">
@@ -92,7 +124,7 @@
     </div>
   </div>
 
-  <!-- ==================== 2. REAL NATIVE WEBVIEW MCP APP (Brave / Figma / Google Drive + AI Dialog) ==================== -->
+  <!-- ==================== 2. REAL NATIVE WEBVIEW MCP APP ==================== -->
   <div id="mcp-view" class="fullscreen-view">
     <div class="view-topbar liquid-glass-dark drag-region">
       <div class="topbar-left no-drag">
@@ -139,13 +171,34 @@
     </div>
   </div>
 
+  <!-- ==================== 3. PROJECT AGENT SKILLS LIBRARY VIEW ==================== -->
+  <div id="skills-view" class="fullscreen-view">
+    <div class="view-topbar liquid-glass-dark drag-region">
+      <div class="topbar-left no-drag">
+        <button class="btn-glass" type="button" onclick="closeAllViews()">‹ Home</button>
+        <div>
+          <div id="skills-view-title" style="font-size: 14px; font-weight: 600;">Project Agent Skills</div>
+          <div style="font-size: 11px; opacity: 0.68;">区分于电脑端 MCP 软件，这里是做项目时可一键挂载的 AI 专业能力</div>
+        </div>
+      </div>
+      <div class="status-group no-drag">
+        <input id="skills-search-input" class="text-input" style="width: 220px; height: 32px;" type="text" placeholder="搜索 Skill 名称或用途..." />
+      </div>
+    </div>
+
+    <div class="skills-body">
+      <div id="skills-category-tabs" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      <div id="skills-cards-grid" class="skills-grid"></div>
+    </div>
+  </div>
+
   <!-- ==================== SPOTLIGHT MODAL ==================== -->
   <div id="spotlight-modal" class="modal-backdrop">
     <div class="liquid-glass-dark modal-box">
       <div style="padding: 14px 16px; border-bottom: 0.5px solid var(--border-subtle); display: flex; gap: 10px;">
-        <input id="spotlight-input" class="text-input" type="text" placeholder="Jump to project, chat history, Brave, Figma, Drive..." />
+        <input id="spotlight-input" class="text-input" type="text" placeholder="Search projects, Mac MCP apps, or Agent Skills..." />
       </div>
-      <div id="spotlight-results" style="max-height: 320px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px;"></div>
+      <div id="spotlight-results" style="max-height: 340px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px;"></div>
     </div>
   </div>
 
