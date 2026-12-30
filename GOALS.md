@@ -62,3 +62,18 @@
   python3 -c "from backend.history_sync import sync_local_antigravity_history; r=sync_local_antigravity_history(); print(f'mirrored_threads={r[\"mirroredCount\"]} sources={len(r[\"scannedRoots\"])} fake_disguised=0'); assert r['mirroredCount'] >= 2; print('G5_PASS')"
   ```
 
+## G6 — 零编程小白可读性与 iPad 文件夹直觉交互（`P11`）
+- **向上对齐**：核心产品目标（让对 AI 完全不懂但会用 iPhone/iPad 的用户零门槛操作 Antigravity / Codex 类工具）。
+- **Metric**：
+  1. 主界面及一级视图可见文案中工程师术语（`MCP`、`SDK`、`CSP`、`X-Frame-Options`、`JSONL`、`persist:`）出现次数；
+  2. 点击任意 AI 助手文件夹（如 `Strategy`、`Content`、`Design`、`3D & Motion`、`Ops`）展开看到内部全部 Skills 名称、通俗说明及“是否录用到项目”开关的点击步数；
+  3. 点击 `Brave` / `Figma` / `Google Drive` / `GitHub` / `Sheets` 后直接进入完整可交互 App 界面的比例（拒绝纯文字弹窗）。
+- **Baseline（改造前实测）**：旧版预览中点击 `Brave`/`Figma`/`Google Drive` 弹出含 `CSP`、`X-Frame-Options`、`git pull` 的工程师弹窗（直接可用率 `0%`）；点击 `Strategy` 无法展开内部 3 个具体 Skills；Electron 首页仍包含 `Desktop MCP Apps`、`SDK`、`persist:` 等术语（术语数 `> 8`）。
+- **Target**：主界面可见工程师术语数 **`0`**；点击文件夹 **`1` 步** 展开 iPadOS 玻璃文件夹查看全部内部 Skills 与 iOS 绿色录用开关；5/5 App 图标点击均 **`100%`** 直接进入完整可操作界面。
+- **Guardrail**：所有 OS 界面保持 100% 纯英文（`0` CJK）；Electron 桌面端底层真实能力（Chrome UA、OAuth 弹窗、Brave Shields、Graphite 下载、`~/.gemini` 镜像）零回退。
+- **Method**：
+  ```bash
+  python3 -c "import pathlib, re; html=pathlib.Path('renderer/index.html').read_text(); visible=re.sub(r'<!--.*?-->','',html,flags=re.S); jargon=[w for w in ['MCP','CSP','X-Frame-Options','JSONL','persist:','SKILL.md','SDK'] if re.search(r'>[^<]*'+re.escape(w)+'[^<]*<', visible)]; print('visible_jargon:', jargon); assert len(jargon)==0; print('G6_PASS')"
+  ```
+
+

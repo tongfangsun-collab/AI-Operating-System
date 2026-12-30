@@ -36,4 +36,9 @@
 ## P10 — 底部高频 Dock 快捷直达优先于极简空白底栏
 - **规则**：当「为了极简留白去掉底部 Dock 栏（如旧版 Prototype A 底部的说明横条）」与「保留并精修 macOS/iPadOS 悬浮 Liquid Glass Dock（高频 Projects | 分隔线 | Brave/Figma/Drive/GitHub/Sheets | Pixel Agents），带悬停放大与运行状态点」发生冲突时，**选底部高频 Dock**，因为高频 App 一键直达是 OS 级操作效率的核心肌肉记忆。
 
+## P11 — iPhone/iPad 直觉心智模型（零工程师术语）优先于暴露底层技术概念
+- **规则**：当「在界面上直接显示工程师术语（如 `MCP`、`SDK`、`JSONL`、`CSP`、`X-Frame-Options`、`persist:`、`SKILL.md`）或弹出技术说明弹窗」与「将所有能力完全翻译为 iPhone/iPad 用户已形成肌肉记忆的交互隐喻（桌面文件夹 `Folder` 展开查看内部全部 Skills、iOS 绿色开关 `Switch` 直观表示是否录用、iMessage 风格对话与语音栏、点开即用的完整 App 界面）」发生冲突时，**选零术语的 iPadOS 心智模型**，因为产品面向的是对 AI/代码零基础但熟悉 iPhone/iPad 的普通用户。
+- **反例**：点击 `Strategy` 却看不到里面有哪些 Skills 被录用；或点击 `Brave`/`Figma`/`Google Drive` 弹出一段解释 `CSP` / `git pull` 的工程师弹窗。
+
+
 

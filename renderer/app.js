@@ -129,17 +129,17 @@ async function refreshHealth() {
     const data = await res.json();
     if (data.sdkInstalled && data.apiKeyConfigured) {
       dot.className = 'status-dot';
-      txt.textContent = 'Antigravity SDK Ready';
+      txt.textContent = 'AI Ready';
     } else if (data.sdkInstalled) {
       dot.className = 'status-dot warn';
-      txt.textContent = 'Set GEMINI_API_KEY';
+      txt.textContent = 'Add API Key';
     } else {
       dot.className = 'status-dot warn';
-      txt.textContent = 'Backend Connected';
+      txt.textContent = 'Connected';
     }
   } catch {
     dot.className = 'status-dot warn';
-    txt.textContent = 'Backend Offline';
+    txt.textContent = 'Offline';
   }
 }
 
@@ -160,13 +160,13 @@ function updateSyncStatusPill() {
   if (!pill) return;
   const count = syncMeta.mirroredCount || 0;
   pill.textContent = count > 0
-    ? `✓ ${count} Antigravity chats mirrored`
-    : '↻ Sync Antigravity History';
+    ? `✓ ${count} chats synced`
+    : '↻ Refresh Chats';
 }
 
 async function rescanAntigravityHistory(stayInProject = false) {
   const pill = document.getElementById('history-sync-pill');
-  if (pill) pill.textContent = 'Scanning Mac ~/.gemini...';
+  if (pill) pill.textContent = 'Refreshing chats...';
   try {
     const res = await fetch(`${BACKEND_URL}/api/history/sync`, {
       method: 'POST',
@@ -215,7 +215,7 @@ function renderHome() {
       svg: window.APP_ICONS[p.icon] || window.APP_ICONS.cloudBlog,
       tint: p.tint || 'blogBlue',
       badge: threadCount > 0 ? String(threadCount) : '',
-      title: `${p.fullTitle} • ${threadCount} chats (${p.mirroredThreadCount || 0} mirrored) • ${(p.skills || []).length} skills`,
+      title: `${p.fullTitle} • ${threadCount} chats • ${(p.skills || []).length} active helpers`,
       onClick: () => openProject(p.id)
     }));
   });
@@ -226,7 +226,7 @@ function renderHome() {
     onClick: openAddProject
   }));
 
-  // Zone 2: Desktop MCP Apps
+  // Zone 2: Everyday Apps
   const mcpGrid = document.getElementById('mcp-apps-grid');
   mcpGrid.innerHTML = '';
   (catalog.desktopMcpApps || []).forEach(m => {
@@ -236,23 +236,25 @@ function renderHome() {
       svg: window.APP_ICONS[m.icon] || window.APP_ICONS.brave,
       tint: m.tint,
       liveDot: true,
-      title: `${m.fullTitle}${isInstalled ? ' (Installed on Mac)' : ''} — ${m.summary}`,
+      title: `${m.fullTitle}${isInstalled ? ' (Installed on Mac)' : ''}`,
       onClick: () => openMcpApp(m.id)
     }));
   });
 
-  // Zone 3: Project Agent Skills (90s Pixel Companions)
+  // Zone 3: AI Helpers (iPadOS Folders with Active/Total count!)
   const skillsGrid = document.getElementById('skills-folders-grid');
   skillsGrid.innerHTML = '';
+  const allMounted = new Set(projects.flatMap(p => p.skills || []));
   (catalog.skillGroups || []).forEach(group => {
+    const activeInGroup = (group.skills || []).filter(sn => allMounted.has(sn)).length;
     skillsGrid.appendChild(makeHomeTile({
-      name: group.label,
+      name: group.label.replace(/\s*Agents$/i, ''),
       svg: window.getPixelSprite(group.pixelSprite || 'bot', 46),
       tint: group.tint || 'portfolioViolet',
-      badge: String(group.count),
+      badge: `${activeInGroup}/${group.count}`,
       badgeDark: true,
-      title: `${group.label} (${group.count} skills): ${group.subtitle}`,
-      onClick: () => openSkillsView(group.id)
+      title: `${group.label}: ${activeInGroup} of ${group.count} helpers turned ON`,
+      onClick: () => openFolderOverlay(group.id)
     }));
   });
 
@@ -285,11 +287,11 @@ function renderHome() {
   });
 
   du.appendChild(makeDockBtn({
-    label: 'Pixel Agents',
+    label: 'All AI Helpers',
     svg: window.getPixelSprite('knight', 34),
     tint: 'portfolioViolet',
     running: runningApps.has('skills'),
-    onClick: () => openSkillsView('all')
+    onClick: () => openFolderOverlay('all')
   }));
 }
 
@@ -347,13 +349,15 @@ function runGuidedRecipe(recipe) {
 }
 
 function closeAllViews() {
-  ['project-view', 'mcp-view', 'skills-view'].forEach(id => {
-    document.getElementById(id).classList.remove('open');
+  ['project-view', 'mcp-view'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
   });
+  closeFolderOverlay();
   renderHome();
 }
 
-// ==================== 1. PROJECT VIEW (1:1 MIRROR + LIVE CLOUD) ====================
+// ==================== 1. PROJECT VIEW (SAVED CHATS + LIVE ANTIGRAVITY CLOUD) ====================
 function openProject(projectId, threadId = null) {
   activeProject = projects.find(p => p.id === projectId);
   if (!activeProject) return;
@@ -366,7 +370,7 @@ function openProject(projectId, threadId = null) {
   ic.style.background = TINTS[activeProject.tint] || TINTS.blogBlue;
   ic.innerHTML = (window.APP_ICONS[activeProject.icon] || window.APP_ICONS.cloudBlog).replace(/width="\d+"/, 'width="20"').replace(/height="\d+"/, 'height="20"');
   document.getElementById('proj-header-title').textContent = activeProject.fullTitle;
-  document.getElementById('proj-header-sub').textContent = activeProject.workspacePath || activeProject.subtitle;
+  document.getElementById('proj-header-sub').textContent = 'Your Chats & Voice Assistant';
 
   setProjectPaneMode('local');
   renderProjectSyncSummary();
@@ -398,7 +402,7 @@ function ensureCloudWebview() {
     wv.style.width = '100%';
     wv.style.height = '100%';
     wv.addEventListener('did-navigate', e => {
-      document.getElementById('proj-cloud-url-label').textContent = `${e.url} — Live Cloud Session`;
+      document.getElementById('proj-cloud-url-label').textContent = `${e.url} — Signed-In Account`;
     });
     host.innerHTML = '';
     host.appendChild(wv);
@@ -421,10 +425,8 @@ function openCloudExternally() {
 function renderProjectSyncSummary() {
   const el = document.getElementById('proj-sync-summary');
   if (!el || !activeProject) return;
-  const mirrored = (activeProject.threads || []).filter(t => t.source === 'antigravity_mirror').length;
-  const imported = (activeProject.threads || []).filter(t => t.source === 'imported').length;
   const total = (activeProject.threads || []).length;
-  el.textContent = `${total} chats (${mirrored} mirrored • ${imported} imported)`;
+  el.textContent = `${total} ${total === 1 ? 'chat' : 'chats'}`;
 }
 
 function renderProjectMountedSkills() {
@@ -432,21 +434,31 @@ function renderProjectMountedSkills() {
   el.innerHTML = '';
   const mounted = activeProject.skills || [];
   if (!mounted.length) {
-    el.innerHTML = '<span class="skill-pill">No mounted skills</span>';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'skill-pill';
+    btn.style.cursor = 'pointer';
+    btn.textContent = '+ Turn on AI Helpers';
+    btn.onclick = () => openFolderOverlay('all');
+    el.appendChild(btn);
     return;
   }
   mounted.forEach(s => {
-    const span = document.createElement('span');
-    span.className = 'skill-pill local';
-    span.textContent = `★ ${s}`;
-    el.appendChild(span);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'skill-pill local';
+    btn.style.cursor = 'pointer';
+    btn.textContent = `★ ${s}`;
+    btn.title = 'Tap to manage AI Helpers';
+    btn.onclick = () => openFolderOverlay('all');
+    el.appendChild(btn);
   });
 }
 
 function sourceLabelForThread(t) {
-  if (t.source === 'antigravity_mirror') return 'Mirrored 1:1';
-  if (t.source === 'imported') return 'Imported 1:1';
-  return 'OS Local';
+  if (t.source === 'antigravity_mirror') return 'Synced';
+  if (t.source === 'imported') return 'Imported';
+  return 'Local';
 }
 
 function renderProjectThreads(q = '') {
@@ -456,8 +468,8 @@ function renderProjectThreads(q = '') {
   if (!filtered.length) {
     list.innerHTML = `
       <div style="padding:14px 10px; font-size:12px; color:var(--text-muted); line-height:1.5;">
-        No local transcripts matched this project yet.<br/>
-        Switch to <strong>Live Antigravity Cloud</strong> above for 100% real cloud history, or click <strong>Import Transcript</strong>.
+        No saved chats on this Mac yet.<br/>
+        Tap <strong>Antigravity Cloud</strong> above to see your cloud chats, or tap <strong>+ New Chat</strong>.
       </div>
     `;
     return;
@@ -492,25 +504,23 @@ function renderProjectMessages() {
   el.innerHTML = '';
 
   if (!thread) {
-    document.getElementById('proj-active-title').textContent = `Connect Real Antigravity History — ${activeProject.name}`;
-    document.getElementById('proj-active-meta').textContent = 'Zero fabricated data (P9). Mirror local ~/.gemini transcripts or open Live Antigravity Cloud.';
-    badgeEl.textContent = 'Honest Sync';
-    badgeEl.className = 'skill-pill';
+    document.getElementById('proj-active-title').textContent = `Welcome to ${activeProject.name}`;
+    document.getElementById('proj-active-meta').textContent = 'Open your Antigravity Cloud chats or start a fresh conversation below.';
+    badgeEl.textContent = 'Ready';
+    badgeEl.className = 'skill-pill local';
 
     el.innerHTML = `
       <div class="empty-sync-card">
-        <div style="font-size:15px; font-weight:600; color:#fff;">100% Honest History Mirror (Zero Fake Sample Chats)</div>
+        <div style="font-size:15px; font-weight:600; color:#fff;">Your ${escapeHtml(activeProject.name)} Space</div>
         <div style="font-size:13px; color:#cbd5e1; line-height:1.6;">
-          <strong>${escapeHtml(activeProject.fullTitle)}</strong> is an Antigravity Cloud project.
-          Local disk scans check <code>~/.gemini/antigravity/brain</code>, <code>~/.gemini/jetski/brain</code>,
-          <code>~/Library/Application Support/Antigravity</code>, and <code>agy conversations list</code>.
-          If your chats live in the Antigravity Cloud, open them live right here or import a transcript verbatim:
+          Your chats for <strong>${escapeHtml(activeProject.fullTitle)}</strong> are stored in your Antigravity Cloud account.
+          Open them live with one tap, import a saved chat, or ask anything right below.
         </div>
         <div class="empty-sync-actions">
-          <button type="button" class="btn-primary" onclick="setProjectPaneMode('cloud')">☁️ Open Live Antigravity Cloud</button>
-          <button type="button" class="btn-glass" onclick="rescanAntigravityHistory(true)">↻ Rescan Mac Disk</button>
-          <button type="button" class="btn-glass" onclick="openImportHistoryModal()">📥 Import Transcript (JSONL / MD)</button>
-          <button type="button" class="btn-glass" onclick="createNewProjectThread()">+ Start Fresh SDK Thread</button>
+          <button type="button" class="btn-primary" onclick="setProjectPaneMode('cloud')">☁️ Open Antigravity Cloud</button>
+          <button type="button" class="btn-glass" onclick="rescanAntigravityHistory(true)">↻ Refresh from Mac</button>
+          <button type="button" class="btn-glass" onclick="openImportHistoryModal()">📥 Import Past Chat</button>
+          <button type="button" class="btn-glass" onclick="createNewProjectThread()">+ Start New Chat</button>
         </div>
       </div>
     `;
@@ -518,7 +528,7 @@ function renderProjectMessages() {
   }
 
   document.getElementById('proj-active-title').textContent = thread.title;
-  document.getElementById('proj-active-meta').textContent = `${activeProject.fullTitle} • ${thread.time}${thread.sourcePath ? ` • ${thread.sourcePath}` : ''}`;
+  document.getElementById('proj-active-meta').textContent = `${activeProject.fullTitle} • ${thread.time}`;
   badgeEl.textContent = sourceLabelForThread(thread);
   badgeEl.className = `skill-pill ${thread.source === 'antigravity_mirror' ? 'local' : ''}`;
 
@@ -684,8 +694,8 @@ function openMcpApp(mcpId) {
   ic.style.background = TINTS[activeMcp.tint] || TINTS.braveGlass;
   ic.innerHTML = (window.APP_ICONS[activeMcp.icon] || window.APP_ICONS.brave).replace(/width="\d+"/, 'width="20"').replace(/height="\d+"/, 'height="20"');
   document.getElementById('mcp-header-title').textContent = activeMcp.fullTitle;
-  document.getElementById('mcp-header-sub').textContent = `Persistent Session: ${activeMcp.partition}`;
-  document.getElementById('ai-drawer-title').textContent = `${activeMcp.name} AI Co-Pilot`;
+  document.getElementById('mcp-header-sub').textContent = activeMcp.id === 'figma' ? 'Zero-Login Vector Studio' : 'Signed In • Private Session';
+  document.getElementById('ai-drawer-title').textContent = `${activeMcp.name} AI Assistant`;
 
   // Engine switcher pills (e.g. Graphite / VectorCraft / Figma Web)
   const altBox = document.getElementById('mcp-alt-urls');
@@ -1025,29 +1035,50 @@ document.getElementById('ai-form').addEventListener('submit', e => {
   sendMcpAiPrompt(val);
 });
 
-// ==================== 3. PROJECT AGENT SKILLS LIBRARY ====================
-function openSkillsView(categoryId = 'all') {
+// ==================== 3. iPadOS GLASS FOLDER OVERLAY (AI HELPERS + iOS SWITCHES) ====================
+function openFolderOverlay(categoryId = 'all') {
   activeSkillCategory = categoryId;
   runningApps.add('skills');
-  closeAllViews();
   document.getElementById('skills-search-input').value = '';
-  renderSkillsLibrary();
-  document.getElementById('skills-view').classList.add('open');
+  renderFolderOverlay();
+  document.getElementById('folder-overlay').classList.add('open');
 }
 
-function renderSkillsLibrary() {
+function closeFolderOverlay() {
+  const el = document.getElementById('folder-overlay');
+  if (el) el.classList.remove('open');
+}
+
+function renderFolderOverlay() {
+  const group = (catalog.skillGroups || []).find(g => g.id === activeSkillCategory);
+  const headIcon = document.getElementById('folder-overlay-icon');
+  const headTitle = document.getElementById('folder-overlay-title');
+  const headSub = document.getElementById('folder-overlay-sub');
+
+  if (group) {
+    headIcon.style.background = TINTS[group.tint] || TINTS.portfolioViolet;
+    headIcon.innerHTML = window.getPixelSprite(group.pixelSprite || 'knight', 32);
+    headTitle.textContent = `${group.label.replace(/\s*Agents$/i, '')} Folder`;
+    headSub.textContent = group.subtitle || 'Flip any green switch to turn a helper ON or OFF for your projects.';
+  } else {
+    headIcon.style.background = TINTS.portfolioViolet;
+    headIcon.innerHTML = window.getPixelSprite('knight', 32);
+    headTitle.textContent = 'All AI Helpers';
+    headSub.textContent = 'Flip any green switch to turn a helper ON or OFF for your projects.';
+  }
+
   const tabsEl = document.getElementById('skills-category-tabs');
   tabsEl.innerHTML = '';
 
-  const tabs = [{ id: 'all', label: `All Skills (${(catalog.skills || []).length})` }]
-    .concat((catalog.skillGroups || []).map(g => ({ id: g.id, label: `${g.label} (${g.count})` })));
+  const tabs = [{ id: 'all', label: `All (${(catalog.skills || []).length})` }]
+    .concat((catalog.skillGroups || []).map(g => ({ id: g.id, label: `${g.label.replace(/\s*Agents$/i, '')} (${g.count})` })));
 
   tabs.forEach(t => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = t.id === activeSkillCategory ? 'btn-primary' : 'btn-glass';
+    b.className = t.id === activeSkillCategory ? 'btn-primary btn-compact' : 'btn-glass btn-compact';
     b.textContent = t.label;
-    b.onclick = () => { activeSkillCategory = t.id; renderSkillsLibrary(); };
+    b.onclick = () => { activeSkillCategory = t.id; renderFolderOverlay(); };
     tabsEl.appendChild(b);
   });
 
@@ -1064,12 +1095,12 @@ function renderSkillsLibrary() {
 
   const grid = document.getElementById('skills-cards-grid');
   grid.innerHTML = '';
+  const userProjects = projects.filter(p => !p.isAutoDiscovered);
 
   filtered.forEach(skill => {
     const card = document.createElement('div');
     card.className = 'skill-card';
-    const isLocal = skill.scope === 'local' || skill.scope === 'workspace';
-    const scopeLabel = skill.scope === 'workspace' ? 'Workspace Skill' : isLocal ? 'Installed Locally' : 'Built-in Catalog';
+    const isAnyActive = userProjects.some(p => (p.skills || []).includes(skill.name));
 
     card.innerHTML = `
       <div class="skill-card-head">
@@ -1079,30 +1110,41 @@ function renderSkillsLibrary() {
           </div>
           <div>
             <div style="font-size:15px; font-weight:600; color:#fff;">${escapeHtml(skill.name)}</div>
-            <div style="font-size:12px; color:#94a3b8; margin-top:2px;">${escapeHtml(skill.categoryLabel)} • Artifact: ${escapeHtml(skill.artifact)}</div>
+            <div style="font-size:12px; color:#94a3b8; margin-top:2px;">${escapeHtml(skill.whenToUse || skill.categoryLabel)}</div>
           </div>
         </div>
-        <span class="skill-pill ${isLocal ? 'local' : ''}">${scopeLabel}</span>
+        <span class="skill-pill ${isAnyActive ? 'local' : ''}">${isAnyActive ? 'Active' : 'Off'}</span>
       </div>
       <div style="font-size:13px; color:#e2e8f0; line-height:1.5;">${escapeHtml(skill.shortPurpose)}</div>
-      <div style="font-size:12px; color:#94a3b8;"><strong>When to use:</strong> ${escapeHtml(skill.whenToUse)}</div>
-      <div class="mount-row"></div>
-      <details>
-        <summary style="font-size:12px; color:#7dd3fc; cursor:pointer;">Inspect SKILL.md excerpt</summary>
-        <div class="skill-raw">${escapeHtml(skill.rawExcerpt || skill.description)}</div>
-      </details>
+      <div class="mount-row" style="flex-direction:column; gap:8px;"></div>
+      <button type="button" class="btn-glass btn-compact try-helper-btn" style="justify-content:center; color:#7dd3fc;">Try This Helper in Project ›</button>
     `;
 
     const mountRow = card.querySelector('.mount-row');
-    projects.filter(p => !p.isAutoDiscovered).forEach(p => {
+    userProjects.forEach(p => {
       const mounted = (p.skills || []).includes(skill.name);
-      const mb = document.createElement('button');
-      mb.type = 'button';
-      mb.className = `mount-btn ${mounted ? 'mounted' : ''}`;
-      mb.textContent = mounted ? `✓ Mounted on ${p.name}` : `+ Mount to ${p.name}`;
-      mb.onclick = () => toggleSkillMount(p.id, skill.name, !mounted);
-      mountRow.appendChild(mb);
+      const row = document.createElement('div');
+      row.className = 'ios-switch-row';
+      row.innerHTML = `<span>Enabled on <strong>${escapeHtml(p.name)}</strong></span>`;
+      const sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = `ios-switch ${mounted ? 'on' : ''}`;
+      sw.setAttribute('aria-label', `Toggle ${skill.name} on ${p.name}`);
+      sw.onclick = () => toggleSkillMount(p.id, skill.name, !mounted);
+      row.appendChild(sw);
+      mountRow.appendChild(row);
     });
+
+    card.querySelector('.try-helper-btn').onclick = () => {
+      const targetProj = userProjects.find(p => (p.skills || []).includes(skill.name)) || userProjects[0];
+      closeFolderOverlay();
+      if (targetProj) {
+        openProject(targetProj.id);
+        const inp = document.getElementById('proj-qa-input');
+        inp.value = `Use ${skill.name} to help me with ${targetProj.name}`;
+        inp.focus();
+      }
+    };
 
     grid.appendChild(card);
   });
@@ -1119,13 +1161,17 @@ async function toggleSkillMount(projectId, skillName, enabled) {
     const proj = projects.find(p => p.id === projectId);
     if (proj && Array.isArray(data.skills)) {
       proj.skills = data.skills;
-      renderSkillsLibrary();
+      renderFolderOverlay();
       renderHome();
+      if (activeProject && activeProject.id === projectId) {
+        activeProject.skills = data.skills;
+        renderProjectMountedSkills();
+      }
     }
   } catch (err) { console.error(err); }
 }
 
-document.getElementById('skills-search-input').addEventListener('input', renderSkillsLibrary);
+document.getElementById('skills-search-input').addEventListener('input', renderFolderOverlay);
 
 // ==================== VOICE INPUT (Web Speech + macOS Dictation Guidance) ====================
 let speechRec = null;
@@ -1259,12 +1305,12 @@ function renderSpotlight(q) {
   });
   (catalog.desktopMcpApps || []).forEach(m => {
     if (!low || m.name.toLowerCase().includes(low)) {
-      entries.push({ label: m.fullTitle, sub: 'Real Desktop MCP App', onClick: () => openMcpApp(m.id) });
+      entries.push({ label: m.fullTitle, sub: 'App', onClick: () => openMcpApp(m.id) });
     }
   });
   (catalog.skills || []).forEach(s => {
     if (!low || s.name.toLowerCase().includes(low) || (s.shortPurpose || '').toLowerCase().includes(low)) {
-      entries.push({ label: s.name, sub: `Pixel Agent • ${s.categoryLabel}`, onClick: () => openSkillsView(s.category) });
+      entries.push({ label: s.name, sub: `AI Helper • ${s.categoryLabel}`, onClick: () => openFolderOverlay(s.category) });
     }
   });
   entries.slice(0, 10).forEach(item => {
@@ -1305,6 +1351,7 @@ document.getElementById('spotlight-input').addEventListener('input', e => render
 document.getElementById('spotlight-modal').addEventListener('click', e => { if (e.target.id === 'spotlight-modal') closeSpotlight(); });
 document.getElementById('add-project-modal').addEventListener('click', e => { if (e.target.id === 'add-project-modal') closeAddProject(); });
 document.getElementById('import-history-modal').addEventListener('click', e => { if (e.target.id === 'import-history-modal') closeImportHistoryModal(); });
+document.getElementById('folder-overlay').addEventListener('click', e => { if (e.target.id === 'folder-overlay') closeFolderOverlay(); });
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSpotlight(); }
   else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 't' && activeMcp && activeMcp.id === 'brave' && document.getElementById('mcp-view').classList.contains('open')) {
@@ -1314,6 +1361,7 @@ document.addEventListener('keydown', e => {
     closeSpotlight();
     closeAddProject();
     closeImportHistoryModal();
+    closeFolderOverlay();
   }
 });
 
