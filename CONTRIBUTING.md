@@ -1,4 +1,4 @@
-# Contributing to Antigravity iPad OS
+# Contributing to AI Operating System
 
 Thank you for helping make AI tools feel as intuitive as an iPad!
 
@@ -12,8 +12,8 @@ Before opening a PR, skim [`PRINCIPLES.md`](./PRINCIPLES.md) and [`GOALS.md`](./
 ## Quick Local Dev Setup (macOS Intel & Apple Silicon M4)
 
 ```bash
-git clone https://github.com/tongfangsun-collab/antigravity-ipad-os.git
-cd antigravity-ipad-os
+git clone https://github.com/tongfangsun-collab/AI-Operating-System.git
+cd AI-Operating-System
 GEMINI_API_KEY="your_api_key_here" ./start-mac.sh
 ```
 

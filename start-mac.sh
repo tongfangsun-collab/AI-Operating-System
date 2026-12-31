@@ -13,7 +13,7 @@ else
   export PATH="/usr/local/bin:$HOME/.local/bin:$PATH"
 fi
 
-echo "🚀 Setting up Antigravity iPad OS on $CHIP_LABEL..."
+echo "🚀 Setting up AI Operating System on $CHIP_LABEL..."
 
 # 1. Ensure Python >= 3.10 virtual environment (auto-provisions Python 3.12 via uv if system python3 is 3.9)
 if [ ! -d "backend/.venv" ]; then
@@ -89,5 +89,5 @@ trap cleanup EXIT INT TERM
 sleep 1.5
 
 # 7. Launch Electron app
-echo "✨ Launching Antigravity iPad OS ($CHIP_LABEL)..."
+echo "✨ Launching AI Operating System ($CHIP_LABEL)..."
 npm start

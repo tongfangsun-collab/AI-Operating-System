@@ -1,7 +1,7 @@
 {
-  "name": "antigravity-ipad-os",
-  "version": "0.1.0",
-  "description": "Liquid Glass iPad-style Home Screen for Google Antigravity (Electron + Antigravity Python SDK)",
+  "name": "ai-operating-system",
+  "version": "0.2.0",
+  "description": "AI should not be a chatbot. It should be an Operating System. (iPadOS-inspired desktop OS for everyday AI workflows)",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",

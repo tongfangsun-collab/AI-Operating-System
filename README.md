@@ -1,16 +1,16 @@
-# Antigravity iPad OS
+# AI Operating System
 
 ### **AI should not be a chatbot. It should be an Operating System.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![macOS: Intel & Apple Silicon M4](https://img.shields.io/badge/macOS-Intel%20%26%20Apple%20Silicon%20M4-black?logo=apple)](#quick-start-macos-intel--apple-silicon-m4)
-[![Interactive Demo](https://img.shields.io/badge/Try%20Live%20Demo-Browser%20Preview-34C759)](https://tongfangsun-collab.github.io/antigravity-ipad-os/)
+[![Interactive Demo](https://img.shields.io/badge/Try%20Live%20Demo-Browser%20Preview-34C759)](https://tongfangsun-collab.github.io/AI-Operating-System/)
 
 > Everyone figures out an iPhone or iPad in 3 seconds. Why do modern AI tools (Antigravity, Claude Code, Codex) still look like a blank 1995 terminal?
 
-**Antigravity iPad OS** is an open-source, macOS-native desktop environment (Electron + FastAPI + Google Antigravity SDK) that translates developer AI agents, skills, and tools into **the exact iPhone & iPad habits everyday people already know**.
+**AI Operating System** is an open-source, macOS-native desktop environment (Electron + FastAPI + Google Antigravity SDK) that translates developer AI agents, skills, and tools into **the exact iPhone & iPad habits everyday people already know**.
 
-👉 **[Try the Interactive Browser Demo](https://tongfangsun-collab.github.io/antigravity-ipad-os/)** (zero install — click **Strategy**, **Brave**, **Figma**, or **Google Drive**)
+👉 **[Try the Interactive Browser Demo](https://tongfangsun-collab.github.io/AI-Operating-System/)** (zero install — click **Strategy**, **Brave**, **Figma**, or **Google Drive**)
 
 ---
 
@@ -22,9 +22,9 @@ When non-engineers open a modern AI agent tool, they hit four walls:
 3. **Constant tab switching** — endlessly copy-pasting between Brave, Google Drive, Figma, and chat.
 4. **Engineer jargon** — `MCP`, `SDK`, `JSONL`, and CLI flags alienate everyday creators.
 
-### How Antigravity iPad OS Translates AI Into iPad Habits
+### How AI Operating System Translates AI Into iPad Habits
 
-| Traditional AI Developer UI | Antigravity iPad OS (Zero Jargon) |
+| Traditional AI Developer UI | AI Operating System (Zero Jargon) |
 | :--- | :--- |
 | Hidden `SKILL.md` directories | **iPadOS Glass Folders** (`Strategy`, `Content`, `Design`, `3D & Motion`, `Ops`) with 90s 16-bit Pixel Companions |
 | Editing JSON configs to enable skills | **Green iOS ON/OFF Toggle Switches** per project — flip a switch just like iPhone Settings |
@@ -51,8 +51,8 @@ Unlike static UI mockups, the Electron desktop app runs **real persistent applic
 One script automatically detects `x86_64` (Intel) or `arm64` (Apple Silicon M4), installs Python 3.12 via `uv` if needed, uses prebuilt binary wheels (no Rust/OpenSSL compile headaches), starts the FastAPI backend, and launches the Electron desktop app:
 
 ```bash
-git clone https://github.com/tongfangsun-collab/antigravity-ipad-os.git
-cd antigravity-ipad-os
+git clone https://github.com/tongfangsun-collab/AI-Operating-System.git
+cd AI-Operating-System
 GEMINI_API_KEY="your_gemini_api_key" ./start-mac.sh
 ```
 
@@ -63,7 +63,7 @@ GEMINI_API_KEY="your_gemini_api_key" ./start-mac.sh
 ## Architecture
 
 ```text
-antigravity-ipad-os/
+AI-Operating-System/
 ├── electron/
 │   ├── main.js          # Chrome UA per partition, OAuth popups, Brave Shields blocker, Downloads
 │   └── preload.js       # Safe IPC bridge (Shields, multi-tab, downloads, Mac app scan)
