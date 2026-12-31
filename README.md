@@ -12,6 +12,42 @@
 
 👉 **[Try the Interactive Browser Demo](https://tongfangsun-collab.github.io/AI-Operating-System/)** (zero install — click **Strategy**, **Brave**, **Figma**, or **Google Drive**)
 
+<p align="center">
+  <img src="./assets/screenshots/01-home-screen.png" alt="AI Operating System — iPadOS Home Screen with Projects, Apps, AI Helper Folders, and Floating Dock" width="100%" />
+</p>
+
+---
+
+## Visual Walkthrough
+
+### 1. AI Helper Folders (`Strategy` Folder with Per-Project iOS Switches)
+Tap any **90s pixel folder** (such as `Strategy`, `Content`, `Design`, `3D & Motion`, or `Ops`) to see every skill inside in plain English and flip green **iOS ON/OFF switches** to control which projects use each helper.
+
+<p align="center">
+  <img src="./assets/screenshots/02-strategy-folder.png" alt="Strategy Folder showing enrolled skills and green iOS toggle switches per project" width="100%" />
+</p>
+
+### 2. Zero-Login Vector Studio (`Figma` Slot)
+Tap **Figma** to jump straight into design without a login wall — edit layers, colors, and vectors on canvas (the Mac desktop app runs open-source Rust/WASM **Graphite** & **VectorCraft** with real `~/Downloads` export, plus 1-click **Figma Web**).
+
+<p align="center">
+  <img src="./assets/screenshots/03-figma-studio.png" alt="Zero-Login Figma Vector Studio with Layers, Interactive Canvas, and Design Inspector" width="100%" />
+</p>
+
+### 3. Multi-Tab `Brave` Browser + Live AI Assistant
+Browse with multiple tabs, real request-level **Brave Shields** ad & tracker blocking (`🦁 14 blocked`), and a collapsible **AI Assistant** right beside the page to summarize tabs or send notes to a project.
+
+<p align="center">
+  <img src="./assets/screenshots/04-brave-browser.png" alt="Multi-Tab Brave Browser with Shields ad-blocker and side-by-side AI Assistant" width="100%" />
+</p>
+
+### 4. `Google Drive` + Inline Docs & AI Helper
+Open Google Drive right inside your OS with persistent sign-in, quick document editing, and a side-by-side **Drive AI Helper** to summarize, translate, or push notes straight into your projects.
+
+<p align="center">
+  <img src="./assets/screenshots/05-google-drive.png" alt="Google Drive workspace with inline document editing and Drive AI Helper" width="100%" />
+</p>
+
 ---
 
 ## Why an AI Operating System?
