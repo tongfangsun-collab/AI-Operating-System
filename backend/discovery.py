@@ -36,6 +36,15 @@ KNOWN_SKILL_META: dict[str, dict[str, Any]] = {
         "whenToUse": "Before investing in a new feature or third-party integration",
         "recommendedFor": ["tf-blog", "tf-portfolio"],
     },
+    "x-growth-acquisition": {
+        "category": "product",
+        "categoryLabel": "Strategy & Craft",
+        "pixelSprite": "star",
+        "shortPurpose": "Turn open-source launches into high-bookmark X posts, 4-line intros, and V1-to-V2 user growth loops.",
+        "artifact": "X Launch Playbook",
+        "whenToUse": "When launching a project on X or growing users from zero",
+        "recommendedFor": ["tf-blog", "tf-portfolio"],
+    },
     "projectDlayout": {
         "category": "design",
         "categoryLabel": "Design & UI",

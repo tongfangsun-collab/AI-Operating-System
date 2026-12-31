@@ -1,63 +1,104 @@
-# Antigravity iPad OS (macOS Electron + Antigravity Python SDK)
+# Antigravity iPad OS
 
-一个运行在 macOS 本地（同时支持 **Apple Silicon M1/M2/M3/M4** 与 **Intel Mac**）、采用 Apple Liquid Glass 透明渐变磨砂玻璃风格的 iPadOS 桌面启动器：
+### **AI should not be a chatbot. It should be an Operating System.**
 
-- **Project 图标 App**：每个项目作为独立图标（内置 `TF-personal-blog-online/` 与 `tongfangsun-collab/tongfangsun-collab.github.io`，并支持 `+ Add Project`），点开进入分栏视图，左侧持久化保存 **Chat History**（存于 `~/.antigravity-ipad-os/data.json`），右侧直接基于历史上下文通过 **Antigravity Python SDK** 进行流式 Q&A 续聊。
-- **原生 WebView MCP App（Brave / Figma / Google Drive / GitHub）**：基于 Electron 内置 Chromium `<webview>` + 独立持久化会话分区（`persist:brave`、`persist:figma`、`persist:gdrive`、`persist:github`），直接加载 **真实 live 网页**（例如输入 `youtube.com` 直接看 YouTube，登录一次即可记住账号），右侧自带可折叠毛玻璃 **AI Dialog**，自动抓取当前页面 URL、标题和正文内容交给 Antigravity SDK 处理。
-- **Mac 本地应用与 MCP 自动扫描**：启动时自动扫描 `/Applications`、`~/Applications` 与 `~/.gemini/config/mcp_config.json`。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![macOS: Intel & Apple Silicon M4](https://img.shields.io/badge/macOS-Intel%20%26%20Apple%20Silicon%20M4-black?logo=apple)](#quick-start-macos-intel--apple-silicon-m4)
+[![Interactive Demo](https://img.shields.io/badge/Try%20Live%20Demo-Browser%20Preview-34C759)](https://tongfangsun-collab.github.io/antigravity-ipad-os/)
 
----
+> Everyone figures out an iPhone or iPad in 3 seconds. Why do modern AI tools (Antigravity, Claude Code, Codex) still look like a blank 1995 terminal?
 
-## 架构支持（Apple Silicon M4 & Intel Mac）
+**Antigravity iPad OS** is an open-source, macOS-native desktop environment (Electron + FastAPI + Google Antigravity SDK) that translates developer AI agents, skills, and tools into **the exact iPhone & iPad habits everyday people already know**.
 
-[`start-mac.sh`](./start-mac.sh) 会自动检测当前 Mac 的芯片架构（`uname -m`）并完成全部环境配置，**无需预先安装 Homebrew、Python 3.12 或 Node.js**：
-
-| 芯片架构 | 检测值 | 自动处理方式 |
-| :--- | :--- | :--- |
-| **Apple Silicon (M1 / M2 / M3 / M4)** | `arm64` | 自动优先使用 `/opt/homebrew/bin` 或通过 `uv` 安装原生 `arm64` Python 3.12；自动安装 `arm64` 原生 Electron 与 Node 22 |
-| **Intel Mac (iMac / MacBook)** | `x86_64` | 自动通过 `uv` 安装 `x86_64` Python 3.12；自动启用 `PIP_ONLY_BINARY=cryptography` 跳过 Rust/OpenSSL 编译；自动安装 `x64` Electron 与 Node 22 |
-
-> 注意：如果你把整个目录直接从 Intel Mac 拷贝到 M4 Mac（或反过来），请先删除旧架构的依赖目录再启动：
-> ```zsh
-> rm -rf node_modules backend/.venv
-> ```
-> 通过 `git clone` 新拉取代码则不会包含这两个目录，直接运行即可。
+👉 **[Try the Interactive Browser Demo](https://tongfangsun-collab.github.io/antigravity-ipad-os/)** (zero install — click **Strategy**, **Brave**, **Figma**, or **Google Drive**)
 
 ---
 
-## 快速开始（MacBook Air M4 & Intel iMac 通用）
+## Why an AI Operating System?
 
-```zsh
+When non-engineers open a modern AI agent tool, they hit four walls:
+1. **Blank-cursor paralysis** — an empty prompt box gives zero hints about what the AI can actually do.
+2. **Invisible capabilities** — Skills, slash commands, and tool integrations hide inside config files.
+3. **Constant tab switching** — endlessly copy-pasting between Brave, Google Drive, Figma, and chat.
+4. **Engineer jargon** — `MCP`, `SDK`, `JSONL`, and CLI flags alienate everyday creators.
+
+### How Antigravity iPad OS Translates AI Into iPad Habits
+
+| Traditional AI Developer UI | Antigravity iPad OS (Zero Jargon) |
+| :--- | :--- |
+| Hidden `SKILL.md` directories | **iPadOS Glass Folders** (`Strategy`, `Content`, `Design`, `3D & Motion`, `Ops`) with 90s 16-bit Pixel Companions |
+| Editing JSON configs to enable skills | **Green iOS ON/OFF Toggle Switches** per project — flip a switch just like iPhone Settings |
+| Copy-pasting between browser, docs & design | **Real Persistent Apps** (`Brave`, `Figma / Graphite`, `Google Drive`, `GitHub`, `Sheets`) with a collapsible **AI Assistant** watching your live screen |
+| Blank terminal prompt | **Quick Start Recipes**, **iMessage-style Project Chats** with Voice dictation, and a floating **Frequent-Apps Dock** |
+
+---
+
+## What Actually Works Inside the Mac Desktop App
+
+Unlike static UI mockups, the Electron desktop app runs **real persistent application engines**:
+
+- **Real Multi-Tab Brave Browser** — Open/close tabs (`⌘T`), browse or search any URL, toggle real request-level **Brave Shields** ad & tracker blocking (`🦁 N blocked`), and ask AI to read & summarize your live tab.
+- **Zero-Login Vector Studio (Figma Slot)** — Launches open-source Rust/WASM **[Graphite](https://editor.graphite.art)** with zero login wall (plus 1-click switching to **VectorCraft** or **Figma Web**), with real file exports saved to `~/Downloads` + **Show in Finder**.
+- **Real Google Drive, GitHub & Sheets** — Standard macOS Chrome User-Agent + real OAuth login popup windows with persistent isolated sessions (sign in once, stay signed in across restarts).
+- **1:1 Antigravity History Sync + Live Cloud** — Read-only local scanner for `~/.gemini/antigravity/brain`, `~/.gemini/jetski/brain`, SQLite, and `agy`, paired with a 1-click **Antigravity Cloud** live view and verbatim chat import.
+- **Auto-Discovered AI Helpers** — Automatically scans local & workspace `SKILL.md` folders (including `design-principles`, `project-goals`, `empirical-research`, `x-growth-acquisition`, `manga-download`, `translation`, and more) and injects active project helpers straight into the AI context.
+- **Floating iPadOS Dock & `⌘K` Spotlight** — Instant jump to your favorite Projects, Apps, and AI Helper Folders.
+
+---
+
+## Quick Start (macOS Intel & Apple Silicon M4)
+
+One script automatically detects `x86_64` (Intel) or `arm64` (Apple Silicon M4), installs Python 3.12 via `uv` if needed, uses prebuilt binary wheels (no Rust/OpenSSL compile headaches), starts the FastAPI backend, and launches the Electron desktop app:
+
+```bash
 git clone https://github.com/tongfangsun-collab/antigravity-ipad-os.git
 cd antigravity-ipad-os
-chmod +x start-mac.sh
-GEMINI_API_KEY="你的_GEMINI_API_KEY" ./start-mac.sh
+GEMINI_API_KEY="your_gemini_api_key" ./start-mac.sh
 ```
 
-> 安全建议：不要把 `GEMINI_API_KEY` 写进代码或提交到 Git。你可以把它写进本地 `~/.zshrc`：
-> ```zsh
-> echo 'export GEMINI_API_KEY="你的_GEMINI_API_KEY"' >> ~/.zshrc
-> source ~/.zshrc
-> ```
-> 之后每次只需在项目目录执行 `./start-mac.sh` 即可启动。
+> Want to explore the interface first without an API key? Just run `./start-mac.sh` — every app, folder, and iOS switch works immediately, and you can add your `GEMINI_API_KEY` anytime to stream live AI replies.
 
 ---
 
-## 目录结构
+## Architecture
 
 ```text
 antigravity-ipad-os/
-├── start-mac.sh             # Intel & M4 通用一键安装启动脚本
-├── package.json             # Electron 配置
 ├── electron/
-│   ├── main.js              # 主进程（macOS 毛玻璃无边框窗口 + /Applications 扫描）
-│   └── preload.js           # 安全 IPC 桥接
+│   ├── main.js          # Chrome UA per partition, OAuth popups, Brave Shields blocker, Downloads
+│   └── preload.js       # Safe IPC bridge (Shields, multi-tab, downloads, Mac app scan)
+├── renderer/
+│   ├── index.html       # Zero-jargon iPadOS Home Screen, Glass Folders, Dock, Live App Views
+│   ├── app.js           # Multi-tab Brave, Drive/Graphite webviews, iOS Skill toggles, SSE chat
+│   ├── icons.js         # Authentic multi-color vector App icons + 90s 16-bit Pixel Sprites
+│   └── styles.css       # macOS Sonoma/Sequoia scenic wallpaper + Apple Liquid Glass design
 ├── backend/
-│   ├── requirements.txt     # FastAPI + google-antigravity SDK
-│   ├── server.py            # FastAPI SSE 流式接口 + Antigravity SDK 接入
-│   └── store.py             # 本地 JSON 持久化存储（~/.antigravity-ipad-os/data.json）
-└── renderer/
-    ├── index.html           # Liquid Glass iPad 桌面 + 分栏视图 + WebView 容器
-    ├── styles.css           # 纯本地样式（无外部 CDN 依赖）
-    └── app.js               # 前端交互、WebView 导航与 SSE 流式问答
+│   ├── server.py        # FastAPI + Google Antigravity SDK SSE streaming
+│   ├── discovery.py     # Fast bounded-depth Skill & MCP auto-discovery (< 2 ms)
+│   ├── history_sync.py  # Read-only 1:1 local Antigravity transcript mirror & importer
+│   └── store.py         # Local persistence (~/.antigravity-ipad-os/data.json)
+├── docs/
+│   ├── index.html       # Standalone interactive browser demo (GitHub Pages)
+│   └── research/        # Empirical design & engineering decision logs (001–005)
+├── .agents/skills/      # Bundled reusable Agent Skills (including x-growth-acquisition)
+├── PRINCIPLES.md        # Prioritized product trade-off rules (P1–P11)
+├── GOALS.md             # Measurable engineering & UX targets with guardrails (G1–G6)
+└── start-mac.sh         # Zero-friction Intel + Apple Silicon M4 launcher
 ```
+
+---
+
+## Built in the Open (Design Principles & Research)
+
+Every major UX decision in this repo is documented transparently:
+- **[`PRINCIPLES.md`](./PRINCIPLES.md)** — 11 prioritized conflict-resolution rules (`P1–P11`), including Liquid Glass readability (`P4`), zero-login creative studio (`P6`), real app engines over mockups (`P8`), honest history sync (`P9`), floating Dock (`P10`), and zero-jargon iPadOS mental model (`P11`).
+- **[`GOALS.md`](./GOALS.md)** — Measurable before/after targets (`G1–G6`) with reproducible verification commands.
+- **[`docs/research/`](./docs/research/)** — Falsifiable experiments behind our skill taxonomy, Graphite/VectorCraft selection, three OS prototypes, and iPad mental-model redesign.
+
+---
+
+## Contributing & License
+
+Pull requests, new 16-bit pixel helper sprites, and Linux/Windows improvements are warmly welcome! See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
+Released under the [MIT License](./LICENSE).

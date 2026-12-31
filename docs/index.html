@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity iPad OS — iPad Experience for Everyone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif; user-select: none; }
+    input, textarea, [contenteditable="true"] { user-select: text; }
+    .macos-wallpaper {
+      background-color: #0b162c;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0.2' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1b3a'/%3E%3Cstop offset='38%25' stop-color='%231e3a6e'/%3E%3Cstop offset='68%25' stop-color='%23c25975'/%3E%3Cstop offset='100%25' stop-color='%23f59e6c'/%3E%3C/linearGradient%3E%3ClinearGradient id='h1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23254a7c' stop-opacity='0.88'/%3E%3Cstop offset='100%25' stop-color='%23112647' stop-opacity='0.96'/%3E%3C/linearGradient%3E%3ClinearGradient id='h2' x1='0' y1='0' x2='1' y2='0.6'%3E%3Cstop offset='0%25' stop-color='%230e344d' stop-opacity='0.92'/%3E%3Cstop offset='55%25' stop-color='%23164e63' stop-opacity='0.9'/%3E%3Cstop offset='100%25' stop-color='%230a1e33' stop-opacity='0.98'/%3E%3C/linearGradient%3E%3ClinearGradient id='h3' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23091a2e'/%3E%3Cstop offset='100%25' stop-color='%23050d1a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23sky)'/%3E%3Ccircle cx='1180' cy='310' r='260' fill='%23fde68a' fill-opacity='0.22'/%3E%3Cpath d='M0 540 C260 440 520 620 820 510 C1120 400 1360 460 1600 390 L1600 1000 L0 1000 Z' fill='url(%23h1)'/%3E%3Cpath d='M0 660 C340 560 660 720 1020 600 C1280 510 1440 580 1600 540 L1600 1000 L0 1000 Z' fill='url(%23h2)'/%3E%3Cpath d='M0 780 C380 710 740 840 1160 740 C1380 690 1500 730 1600 710 L1600 1000 L0 1000 Z' fill='url(%23h3)'/%3E%3C/svg%3E");
+      background-size: cover; background-position: center; min-height: 100vh;
+    }
+    .liquid-glass {
+      background: linear-gradient(155deg, rgba(255,255,255,0.23), rgba(255,255,255,0.08));
+      backdrop-filter: blur(26px) saturate(185%); -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 0.5px solid rgba(255,255,255,0.36);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 12px 30px rgba(2,6,23,0.3);
+    }
+    .folder-glass {
+      background: linear-gradient(160deg, rgba(28,36,56,0.88), rgba(16,22,38,0.92));
+      backdrop-filter: blur(36px) saturate(180%); -webkit-backdrop-filter: blur(36px) saturate(180%);
+      border: 0.5px solid rgba(255,255,255,0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .squircle {
+      border-radius: 22px; backdrop-filter: blur(18px) saturate(180%);
+      border: 0.5px solid rgba(255,255,255,0.45);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.6), 0 10px 24px rgba(2,6,23,0.36);
+      transition: transform 180ms cubic-bezier(0.32,0.72,0,1);
+    }
+    .squircle:hover { transform: translateY(-3px) scale(1.04); }
+    .squircle:active { transform: scale(0.95); }
+    .dock-item { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .dock-btn {
+      width: 52px; height: 52px; border-radius: 16px;
+      border: 0.5px solid rgba(255,255,255,0.45);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.58), 0 8px 20px rgba(2,6,23,0.38);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.32,0.72,0,1);
+    }
+    .dock-item:hover .dock-btn { transform: translateY(-7px) scale(1.12); }
+    .dock-tip {
+      position: absolute; bottom: 64px; padding: 3px 9px; border-radius: 8px;
+      background: rgba(15,23,42,0.94); border: 0.5px solid rgba(255,255,255,0.22);
+      font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+    }
+    .dock-item:hover .dock-tip { opacity: 1; }
+    .dock-dot { width: 5px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.9); margin-top: 4px; }
+    .lbl { text-shadow: 0 1px 5px rgba(0,0,0,0.78); }
+    /* Authentic iOS Green Toggle Switch */
+    .ios-switch {
+      position: relative; width: 42px; height: 24px; border-radius: 999px;
+      background: rgba(255,255,255,0.2); border: 0.5px solid rgba(255,255,255,0.22);
+      transition: background 180ms ease; cursor: pointer; flex-shrink: 0;
+    }
+    .ios-switch.on { background: #34C759; border-color: #34C759; }
+    .ios-switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px;
+      border-radius: 999px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+      transition: transform 180ms cubic-bezier(0.32,0.72,0,1);
+    }
+    .ios-switch.on::after { transform: translateX(18px); }
+    @keyframes folderPop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    .animate-pop { animation: folderPop 180ms cubic-bezier(0.32,0.72,0,1) forwards; }
+  </style>
+</head>
+<body class="macos-wallpaper text-white antialiased">
+
+  <!-- ==================== iPadOS HOME SCREEN ==================== -->
+  <div class="min-h-screen max-w-5xl mx-auto px-5 sm:px-8 pt-3 pb-5 flex flex-col justify-between gap-4">
+    <!-- Familiar iPad Status Bar -->
+    <header class="flex items-center justify-between text-xs text-white/95 drop-shadow">
+      <div class="flex items-center gap-3">
+        <span id="os-clock" class="font-semibold">09:41</span>
+        <span id="os-date" class="text-white/80">Wed Dec 30</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>AI Ready</span>
+        </span>
+        <a href="https://github.com/tongfangsun-collab/antigravity-ipad-os" target="_blank" rel="noopener" class="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-medium no-underline">★ GitHub</a><span class="text-white/85">100%</span>
+      </div>
+    </header>
+
+    <main class="space-y-4 my-auto">
+      <!-- Friendly Everyday Starter Bar (No Blank Screen!) -->
+      <section class="liquid-glass rounded-[24px] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-200">Quick Start</div>
+          <div class="text-sm font-medium text-white mt-0.5">Tap any app, project, or helper folder below — works just like your iPad.</div>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="openProject('tf-blog', 'Translate the newest manga chapter and add it to my blog')" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">📖 Translate Manga</button>
+          <button onclick="openFigma()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">🎨 Draw in Figma Studio</button>
+          <button onclick="openDrive()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">📁 Open Google Drive</button>
+          <button onclick="openBrave()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">🦁 Browse in Brave</button>
+        </div>
+      </section>
+
+      <!-- Zone 1: My Projects -->
+      <section class="liquid-glass rounded-[26px] p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider">My Projects</span>
+          <span class="text-xs text-white/80">Tap to view chats &amp; talk by voice</span>
+        </div>
+        <div id="grid-projects" class="grid grid-cols-2 sm:grid-cols-5 gap-4 justify-items-center"></div>
+      </section>
+
+      <!-- Zone 2: Apps (Real Everyday Apps) -->
+      <section class="liquid-glass rounded-[26px] p-5 space-y-3.5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider">Apps</span>
+          <span class="text-xs text-emerald-200">Tap any app to open and use right away</span>
+        </div>
+        <div id="grid-apps" class="grid grid-cols-3 sm:grid-cols-5 gap-4 justify-items-center"></div>
+      </section>
+
+      <!-- Zone 3: AI Helper Folders (Tap any folder to see enrolled skills & iOS switches!) -->
+      <section class="liquid-glass rounded-[26px] p-5 space-y-3.5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider">AI Helpers</span>
+          <span class="text-xs text-amber-200">Tap a folder (like <strong>Strategy</strong>) to see which helpers are turned ON</span>
+        </div>
+        <div id="grid-folders" class="grid grid-cols-3 sm:grid-cols-5 gap-4 justify-items-center"></div>
+      </section>
+    </main>
+
+    <!-- Restored & Polished Floating iPadOS Dock -->
+    <footer class="flex flex-col items-center gap-2.5 pt-1">
+      <button onclick="openSpotlight()" class="liquid-glass rounded-full px-4 py-1.5 text-xs text-white/95 inline-flex items-center gap-2 cursor-pointer hover:bg-white/20">
+        <span>🔍 Search Projects, Apps &amp; AI Helpers</span>
+        <span class="opacity-65 font-mono">⌘K</span>
+      </button>
+      <nav id="os-dock" class="liquid-glass rounded-[28px] px-4 pt-2.5 pb-3 flex items-center gap-3.5" aria-label="Dock"></nav>
+    </footer>
+  </div>
+
+  <!-- ==================== iPadOS GLASS FOLDER OVERLAY (Click Strategy / Content / Design / etc.) ==================== -->
+  <div id="folder-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xl p-4" onclick="if(event.target.id==='folder-overlay') closeFolder()">
+    <div class="folder-glass animate-pop w-full max-w-3xl max-h-[86vh] rounded-[34px] flex flex-col overflow-hidden">
+      <div class="px-6 py-5 border-b border-white/15 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div id="fo-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center border border-white/30"></div>
+          <div>
+            <h2 id="fo-title" class="text-xl font-semibold text-white"></h2>
+            <p id="fo-sub" class="text-xs text-slate-300 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openFolder('all')" id="fo-all-btn" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer">All Helpers</button>
+          <button onclick="closeFolder()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white cursor-pointer">Done</button>
+        </div>
+      </div>
+      <!-- Folder Filter Pills when viewing All -->
+      <div id="fo-tabs" class="px-6 pt-3 flex flex-wrap gap-2"></div>
+      <!-- Enrolled Skills Cards with Real iOS Green Switches -->
+      <div id="fo-skills" class="flex-1 overflow-y-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. PROJECT CHAT VIEW (iMessage / Notes Style) ==================== -->
+  <div id="view-project" class="fixed inset-0 z-50 hidden flex-col bg-[#111624] text-white">
+    <div class="h-14 px-4 bg-[#192033] border-b border-white/12 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="closeViews()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium cursor-pointer">‹ Home</button>
+        <div id="pv-icon" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"></div>
+        <div class="min-w-0">
+          <div id="pv-title" class="text-sm font-semibold truncate"></div>
+          <div id="pv-sub" class="text-xs text-slate-400 truncate"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openFolder('all')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs cursor-pointer">AI Helpers</button>
+        <button onclick="newProjectChat()" class="px-3.5 py-1.5 rounded-xl bg-[#0A84FF] hover:bg-[#0071EC] text-xs font-semibold cursor-pointer">+ New Chat</button>
+      </div>
+    </div>
+    <div class="flex-1 flex min-h-0">
+      <!-- Left Chat List -->
+      <aside class="w-72 bg-[#151B2C] border-r border-white/10 flex flex-col shrink-0 hidden sm:flex">
+        <div class="p-3 border-b border-white/10">
+          <input id="pv-search" oninput="renderProjectThreads()" type="text" placeholder="Search conversations..." class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-400" />
+        </div>
+        <div id="pv-threads" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+      </aside>
+      <!-- Right Conversation Pane -->
+      <section class="flex-1 flex flex-col min-w-0 bg-[#0F1320]">
+        <!-- Active AI Helpers Ribbon (Click any helper to toggle!) -->
+        <div class="px-5 py-3 bg-[#171D2E] border-b border-white/10 flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <div id="pv-chat-title" class="text-sm font-semibold"></div>
+            <div class="text-xs text-slate-400 mt-0.5">Active AI Helpers for this project (tap to manage):</div>
+          </div>
+          <div id="pv-active-helpers" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="pv-messages" class="flex-1 overflow-y-auto p-6 space-y-3.5"></div>
+        <!-- Beginner Quick Prompt Chips -->
+        <div id="pv-starters" class="px-5 pb-2 flex gap-2 overflow-x-auto whitespace-nowrap"></div>
+        <!-- iMessage-style Voice + Text Composer -->
+        <form onsubmit="sendProjectMsg(event)" class="p-3.5 border-t border-white/10 bg-[#141928]">
+          <div class="max-w-3xl mx-auto flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-2.5 py-1.5">
+            <button type="button" id="pv-mic" onclick="toggleMic()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium cursor-pointer shrink-0">🎙️ Speak</button>
+            <input id="pv-input" type="text" placeholder="Ask anything or tap Speak..." class="flex-1 bg-transparent text-sm text-white placeholder:text-slate-400 px-2 focus:outline-none" />
+            <button type="submit" class="w-8 h-8 rounded-full bg-[#0A84FF] hover:bg-[#0071EC] text-white font-bold flex items-center justify-center cursor-pointer shrink-0">↑</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== 2. INTERACTIVE BRAVE BROWSER (Multi-Tab + Shields + AI Helper) ==================== -->
+  <div id="view-brave" class="fixed inset-0 z-50 hidden flex-col bg-[#171821] text-white">
+    <div class="h-10 px-3 pt-1.5 flex items-end gap-1.5 bg-[#12131B] overflow-x-auto shrink-0">
+      <button onclick="closeViews()" class="mb-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer mr-1 shrink-0">‹ Home</button>
+      <div id="brave-tabs" class="flex items-end gap-1"></div>
+      <button onclick="addBraveTab('search')" class="mb-1.5 w-7 h-7 rounded-lg hover:bg-white/15 text-slate-300 text-base cursor-pointer shrink-0" title="New Tab">+</button>
+    </div>
+    <div class="h-12 px-3 bg-[#242530] border-b border-black/40 flex items-center gap-2 shrink-0">
+      <button onclick="braveNavPage('youtube')" class="w-7 h-7 rounded-full hover:bg-white/10 text-sm cursor-pointer">←</button>
+      <button onclick="renderBrave()" class="w-7 h-7 rounded-full hover:bg-white/10 text-sm cursor-pointer">↻</button>
+      <form onsubmit="submitBraveUrl(event)" class="flex-1 flex items-center gap-2 bg-[#14151E] border border-white/15 focus-within:border-[#FB542B] rounded-full px-3.5 py-1.5">
+        <span class="text-emerald-400 text-xs">🔒</span>
+        <input id="brave-url" type="text" class="flex-1 bg-transparent text-xs text-white focus:outline-none" placeholder="Search or enter website name..." />
+        <button type="button" id="brave-shields" onclick="toggleBraveShields()" class="px-2.5 py-0.5 rounded-full bg-[#FB542B]/25 border border-[#FB542B]/50 text-[#FF9E80] text-xs font-semibold cursor-pointer">🦁 14 blocked</button>
+      </form>
+      <button onclick="document.getElementById('brave-ai').classList.toggle('hidden')" class="px-3 py-1.5 rounded-full bg-[#6366F1] hover:bg-[#4F46E5] text-xs font-semibold cursor-pointer shrink-0">✨ Ask AI</button>
+    </div>
+    <div class="h-9 px-4 bg-[#20212C] border-b border-white/10 flex items-center gap-3 text-xs text-slate-300 overflow-x-auto whitespace-nowrap shrink-0">
+      <button onclick="braveNavPage('youtube')" class="hover:text-white cursor-pointer">▶ YouTube</button>
+      <button onclick="braveNavPage('search')" class="hover:text-white cursor-pointer">🦁 Brave Search</button>
+      <button onclick="openFigma()" class="hover:text-white cursor-pointer">🎨 Figma Studio</button>
+      <button onclick="openDrive()" class="hover:text-white cursor-pointer">📁 Google Drive</button>
+      <button onclick="openGithub()" class="hover:text-white cursor-pointer">🐙 GitHub</button>
+    </div>
+    <div class="flex-1 flex min-h-0">
+      <div id="brave-body" class="flex-1 overflow-y-auto bg-[#0F0F12]"></div>
+      <aside id="brave-ai" class="w-80 bg-[#1B1C27] border-l border-white/10 flex flex-col shrink-0">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between text-xs font-semibold">
+          <span>AI Assistant for This Tab</span>
+          <button onclick="document.getElementById('brave-ai').classList.add('hidden')" class="text-slate-400 cursor-pointer">✕</button>
+        </div>
+        <div id="brave-ai-msgs" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs">
+          <div class="p-3 rounded-2xl bg-white/10 text-slate-200">I can read the page you are looking at. Tap a quick button below or ask me anything.</div>
+        </div>
+        <div class="px-3 pb-2 flex gap-1.5 overflow-x-auto whitespace-nowrap">
+          <button onclick="askBraveAi('Summarize this page in 3 bullet points')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs cursor-pointer">Summarize</button>
+          <button onclick="askBraveAi('Save notes to TF-personal-blog')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs cursor-pointer">Send to Blog</button>
+        </div>
+        <form onsubmit="submitBraveAi(event)" class="p-3 border-t border-white/10 flex gap-1.5">
+          <input id="brave-ai-in" type="text" placeholder="Ask about this tab..." class="flex-1 px-3 py-1.5 rounded-full bg-[#12131A] border border-white/15 text-xs text-white focus:outline-none" />
+          <button type="submit" class="px-3 py-1.5 rounded-full bg-[#FB542B] text-xs font-semibold cursor-pointer">Ask</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== 3. INTERACTIVE ZERO-LOGIN FIGMA / VECTOR STUDIO ==================== -->
+  <div id="view-figma" class="fixed inset-0 z-50 hidden flex-col bg-[#1E1E1E] text-white">
+    <div class="h-12 px-4 bg-[#2C2C2C] border-b border-black/50 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button onclick="closeViews()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer">‹ Home</button>
+        <span class="text-sm font-semibold">Figma Vector Studio</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs">Zero Login • Drag &amp; Edit</span>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs">
+        <button onclick="addFigmaShape('rect')" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer">+ Rectangle</button>
+        <button onclick="addFigmaShape('circle')" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer">+ Circle</button>
+        <button onclick="addFigmaShape('text')" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer">+ Text</button>
+        <button onclick="exportFigmaSvg()" class="px-3 py-1.5 rounded-lg bg-[#0D99FF] hover:bg-[#0B82D8] font-semibold cursor-pointer">Export SVG</button>
+      </div>
+    </div>
+    <div class="flex-1 flex min-h-0">
+      <!-- Layers -->
+      <aside class="w-52 bg-[#252525] border-r border-black/40 p-3 flex flex-col gap-2 shrink-0 hidden md:flex">
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Layers</div>
+        <div id="fig-layers" class="flex-1 overflow-y-auto space-y-1 text-xs"></div>
+      </aside>
+      <!-- Interactive Drag-and-Drop Artboard -->
+      <main class="flex-1 bg-[#181818] flex items-center justify-center p-6 overflow-auto relative">
+        <div id="fig-artboard" class="relative w-[560px] h-[380px] rounded-2xl bg-[#0F172A] border border-white/15 shadow-2xl overflow-hidden"></div>
+        <div id="fig-toast" class="hidden absolute bottom-4 right-4 px-4 py-2 rounded-xl bg-emerald-600 text-xs font-semibold shadow-lg"></div>
+      </main>
+      <!-- Properties Inspector -->
+      <aside class="w-60 bg-[#252525] border-l border-black/40 p-4 space-y-4 shrink-0 text-xs">
+        <div class="font-semibold text-slate-300 uppercase tracking-wider">Design Inspector</div>
+        <div id="fig-props" class="space-y-3"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== 4. INTERACTIVE GOOGLE DRIVE (Material-3 + Live Editable Docs) ==================== -->
+  <div id="view-drive" class="fixed inset-0 z-50 hidden flex-col bg-[#F8FAFD] text-[#1F1F1F]">
+    <div class="h-16 px-4 flex items-center justify-between gap-4 border-b border-[#E1E5EA] bg-[#F8FAFD] shrink-0">
+      <div class="flex items-center gap-3">
+        <button onclick="closeViews()" class="px-3 py-1.5 rounded-full bg-[#E9EEF6] hover:bg-[#DCE4F0] text-xs font-medium text-[#1F1F1F] cursor-pointer">‹ Home</button>
+        <div class="flex items-center gap-2">
+          <svg width="24" height="24" viewBox="0 0 48 48" fill="none"><path d="M17 8H31L43 29H29L17 8Z" fill="#FBBC04"/><path d="M17 8L5 29L12 40L24 19L17 8Z" fill="#0F9D58"/><path d="M12 40H36L43 29H19L12 40Z" fill="#4285F4"/></svg>
+          <span class="text-lg font-normal text-[#444746]">Drive</span>
+        </div>
+      </div>
+      <div class="flex-1 max-w-xl flex items-center gap-2.5 bg-[#E9EEF6] rounded-full px-4 py-2">
+        <span class="text-sm">🔍</span>
+        <input id="gd-search" oninput="renderDrive()" type="text" placeholder="Search in Drive" class="flex-1 bg-transparent text-sm text-[#1F1F1F] focus:outline-none" />
+      </div>
+      <button onclick="document.getElementById('gd-ai').classList.toggle('hidden')" class="px-3.5 py-2 rounded-full bg-[#0B57D0] text-white text-xs font-medium cursor-pointer">✨ Ask AI</button>
+    </div>
+    <div class="flex-1 flex min-h-0">
+      <aside class="w-52 p-3 hidden md:flex flex-col justify-between bg-[#F8FAFD] shrink-0">
+        <div class="space-y-1">
+          <button onclick="createNewDriveDoc()" class="mb-3 px-5 py-3 rounded-2xl bg-white hover:bg-[#EDF2FA] shadow border border-[#E1E5EA] text-sm font-medium inline-flex items-center gap-2 cursor-pointer"><span class="text-lg text-[#0B57D0]">+</span>New Doc</button>
+          <div id="gd-nav" class="space-y-0.5 text-xs font-medium"></div>
+        </div>
+        <div class="px-3 py-2 text-xs text-[#444746] space-y-1">
+          <div>4.2 GB of 15 GB used</div>
+          <div class="h-1.5 rounded-full bg-[#E1E5EA] overflow-hidden"><div class="h-full bg-[#0B57D0]" style="width:28%"></div></div>
+        </div>
+      </aside>
+      <main class="flex-1 bg-white rounded-tl-2xl border-t border-l border-[#E1E5EA] p-5 overflow-y-auto space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 id="gd-heading" class="text-lg font-medium">My Drive</h2>
+          <span class="text-xs text-[#5F6368]">Click any file to read &amp; edit inline</span>
+        </div>
+        <div id="gd-list" class="divide-y divide-[#EEF1F5] border border-[#E1E5EA] rounded-2xl overflow-hidden"></div>
+        <!-- Live Editable Document Preview -->
+        <div class="rounded-2xl border border-[#D3E3FD] bg-[#F8FAFD] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="gd-doc-title" class="text-sm font-semibold text-[#0B57D0]"></span>
+            <span class="text-xs text-emerald-700 font-medium">✓ Auto-saved</span>
+          </div>
+          <textarea id="gd-doc-editor" oninput="saveDriveDocEdit()" rows="5" class="w-full rounded-xl bg-white border border-[#E1E5EA] p-3 text-xs text-[#1F1F1F] leading-relaxed focus:outline-none focus:border-[#0B57D0]"></textarea>
+        </div>
+      </main>
+      <aside id="gd-ai" class="w-76 bg-[#F8FAFD] border-l border-[#E1E5EA] flex flex-col shrink-0">
+        <div class="px-4 py-3 border-b border-[#E1E5EA] text-xs font-semibold">Drive AI Helper</div>
+        <div id="gd-ai-msgs" class="flex-1 overflow-y-auto p-3.5 space-y-2 text-xs">
+          <div class="p-3 rounded-2xl bg-white border border-[#E1E5EA]">Select any document and tap below to summarize, translate, or send it to a Project.</div>
+        </div>
+        <div class="px-3 pb-2 flex gap-1.5 flex-wrap">
+          <button onclick="askDriveAi('Summarize this document')" class="px-2.5 py-1 rounded-full bg-white border border-[#C4C7C5] text-xs cursor-pointer">Summarize</button>
+          <button onclick="askDriveAi('Translate to English')" class="px-2.5 py-1 rounded-full bg-white border border-[#C4C7C5] text-xs cursor-pointer">Translate</button>
+          <button onclick="askDriveAi('Send to TF-personal-blog')" class="px-2.5 py-1 rounded-full bg-white border border-[#C4C7C5] text-xs cursor-pointer">Send to Blog</button>
+        </div>
+        <form onsubmit="submitDriveAi(event)" class="p-3 border-t border-[#E1E5EA] flex gap-1.5">
+          <input id="gd-ai-in" type="text" placeholder="Ask about this file..." class="flex-1 px-3 py-1.5 rounded-full bg-white border border-[#C4C7C5] text-xs focus:outline-none" />
+          <button type="submit" class="px-3 py-1.5 rounded-full bg-[#0B57D0] text-white text-xs cursor-pointer">Send</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== 5. INTERACTIVE GITHUB & SHEETS ==================== -->
+  <div id="view-github" class="fixed inset-0 z-50 hidden flex-col bg-[#0D1117] text-[#E6EDF3]">
+    <div class="h-14 px-4 bg-[#161B22] border-b border-[#30363D] flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button onclick="closeViews()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs cursor-pointer">‹ Home</button>
+        <span class="font-semibold text-sm">GitHub • tongfangsun-collab</span>
+      </div>
+      <div class="flex gap-2 text-xs">
+        <button onclick="selectRepo(0)" class="px-3 py-1.5 rounded-lg bg-[#21262D] hover:bg-[#30363D] cursor-pointer">antigravity-ipad-os</button>
+        <button onclick="selectRepo(1)" class="px-3 py-1.5 rounded-lg bg-[#21262D] hover:bg-[#30363D] cursor-pointer">TF-personal-blog-online</button>
+        <button onclick="selectRepo(2)" class="px-3 py-1.5 rounded-lg bg-[#21262D] hover:bg-[#30363D] cursor-pointer">tongfangsun-collab.github.io</button>
+      </div>
+    </div>
+    <div id="gh-body" class="flex-1 overflow-y-auto p-6 max-w-4xl w-full mx-auto space-y-4"></div>
+  </div>
+
+  <div id="view-sheets" class="fixed inset-0 z-50 hidden flex-col bg-[#F8FAFD] text-[#1F1F1F]">
+    <div class="h-14 px-4 bg-white border-b border-[#E1E5EA] flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button onclick="closeViews()" class="px-3 py-1.5 rounded-full bg-[#E9EEF6] text-xs font-medium cursor-pointer">‹ Home</button>
+        <span class="font-semibold text-sm text-[#0F9D58]">Google Sheets • Content &amp; Translation Tracker</span>
+      </div>
+      <span id="sheet-sum" class="px-3 py-1 rounded-full bg-[#E6F4EA] text-[#137333] text-xs font-semibold"></span>
+    </div>
+    <div class="flex-1 overflow-auto p-6 max-w-4xl w-full mx-auto">
+      <table class="w-full bg-white rounded-xl overflow-hidden border border-[#DADCE0] text-xs">
+        <thead class="bg-[#F1F3F4] text-left text-[#5F6368]">
+          <tr><th class="p-3 border-b">Chapter / Page</th><th class="p-3 border-b">Project</th><th class="p-3 border-b">Status</th><th class="p-3 border-b text-right">Pages (Editable)</th></tr>
+        </thead>
+        <tbody id="sheet-rows" class="divide-y divide-[#E8EAED]"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== SPOTLIGHT SEARCH ==================== -->
+  <div id="spot-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-24 bg-black/50 backdrop-blur-md p-4" onclick="if(event.target.id==='spot-modal') closeSpotlight()">
+    <div class="folder-glass w-full max-w-lg rounded-3xl overflow-hidden">
+      <div class="p-3.5 border-b border-white/15">
+        <input id="spot-in" oninput="renderSpotlight()" type="text" placeholder="Search apps, projects, or AI helpers (e.g. Strategy, Manga, Figma)..." class="w-full px-3 py-2 rounded-xl bg-white/10 text-sm text-white placeholder:text-slate-300 focus:outline-none" />
+      </div>
+      <div id="spot-res" class="max-h-72 overflow-y-auto p-2 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const ICONS = {
+      brave: `<svg width="42" height="42" viewBox="0 0 48 48" fill="none"><path d="M24 4L39 9.5L42 19L37 35L24 44L11 35L6 19L9 9.5L24 4Z" fill="#FB542B"/><path d="M24 9L34 13L31 23L33 30L24 37L15 30L17 23L14 13L24 9Z" fill="#FFF8F3"/><path d="M18 18L22 20L20 24L18 18ZM30 18L26 20L28 24L30 18Z" fill="#FB542B"/></svg>`,
+      figma: `<svg width="40" height="40" viewBox="0 0 48 48" fill="none"><path d="M17.5 6H24V18H17.5A6 6 0 1 1 17.5 6Z" fill="#F24E1E"/><path d="M24 6H30.5A6 6 0 1 1 30.5 18H24V6Z" fill="#FF7262"/><path d="M17.5 18H24V30H17.5A6 6 0 1 1 17.5 18Z" fill="#A259FF"/><circle cx="30.5" cy="24" r="6" fill="#1ABCFE"/><path d="M17.5 30H24V36A6 6 0 1 1 17.5 30Z" fill="#0ACF83"/></svg>`,
+      drive: `<svg width="40" height="40" viewBox="0 0 48 48" fill="none"><path d="M17 8H31L43 29H29L17 8Z" fill="#FBBC04"/><path d="M17 8L5 29L12 40L24 19L17 8Z" fill="#0F9D58"/><path d="M12 40H36L43 29H19L12 40Z" fill="#4285F4"/></svg>`,
+      github: `<svg width="40" height="40" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" fill="#161B22"/><path d="M17 16V32M31 20C31 24 27 25 23 25H17" stroke="#58A6FF" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="15" r="3.5" fill="#F0F6FC"/><circle cx="17" cy="33" r="3.5" fill="#3FB950"/><circle cx="31" cy="18" r="3.5" fill="#58A6FF"/></svg>`,
+      sheets: `<svg width="40" height="40" viewBox="0 0 48 48" fill="none"><rect x="10" y="6" width="28" height="36" rx="5" fill="#0F9D58"/><rect x="15" y="20" width="18" height="15" rx="2" fill="white"/></svg>`,
+      blog: `<svg width="40" height="40" viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="34" height="28" rx="7" fill="white"/><rect x="12" y="16" width="14" height="4" rx="2" fill="#0A84FF"/><rect x="12" y="23" width="24" height="3" rx="1.5" fill="#94A3B8"/></svg>`,
+      portfolio: `<svg width="40" height="40" viewBox="0 0 48 48" fill="none"><rect x="7" y="9" width="34" height="30" rx="7" fill="white"/><rect x="11" y="13" width="26" height="11" rx="3" fill="#7C3AED"/><rect x="11" y="27" width="12" height="8" rx="2.5" fill="#38BDF8"/></svg>`
+    };
+    const PIXEL = {
+      knight: `<svg width="40" height="40" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="1" width="7" height="2" fill="#E52521"/><rect x="3" y="3" width="10" height="2" fill="#E52521"/><rect x="6" y="5" width="5" height="4" fill="#FBD098"/><rect x="4" y="9" width="8" height="4" fill="#2563EB"/><rect x="3" y="14" width="4" height="1" fill="#6B3E26"/><rect x="9" y="14" width="4" height="1" fill="#6B3E26"/></svg>`,
+      trophy: `<svg width="40" height="40" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="2" width="8" height="5" fill="#FACC15"/><rect x="2" y="3" width="2" height="3" fill="#EAB308"/><rect x="12" y="3" width="2" height="3" fill="#EAB308"/><rect x="7" y="7" width="2" height="4" fill="#CA8A04"/><rect x="4" y="11" width="8" height="3" fill="#92400E"/></svg>`,
+      potion: `<svg width="40" height="40" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="2" width="4" height="2" fill="#CBD5E1"/><rect x="7" y="4" width="2" height="2" fill="#94A3B8"/><rect x="4" y="6" width="8" height="7" fill="#38BDF8"/><rect x="5" y="9" width="6" height="3" fill="#0284C7"/></svg>`,
+      scroll: `<svg width="40" height="40" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#F97316"/><rect x="4" y="3" width="8" height="10" fill="#FFF7ED"/><rect x="6" y="5" width="5" height="1" fill="#1E293B"/><rect x="6" y="8" width="4" height="1" fill="#64748B"/></svg>`,
+      globe: `<svg width="40" height="40" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="2" width="8" height="12" fill="#0EA5E9"/><rect x="2" y="4" width="12" height="8" fill="#0EA5E9"/><rect x="5" y="4" width="3" height="3" fill="#22C55E"/><rect x="8" y="8" width="4" height="3" fill="#22C55E"/></svg>`,
+      wizard: `<svg width="40" height="40" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="2" fill="#7C3AED"/><rect x="5" y="3" width="6" height="2" fill="#7C3AED"/><rect x="3" y="5" width="10" height="2" fill="#5B21B6"/><rect x="4" y="10" width="8" height="4" fill="#6D28D9"/><rect x="11" y="6" width="3" height="2" fill="#FDE047"/></svg>`,
+      cube: `<svg width="40" height="40" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="12" fill="#F59E0B"/><rect x="6" y="4" width="4" height="1" fill="#FFF"/><rect x="7" y="7" width="2" height="2" fill="#FFF"/><rect x="7" y="10" width="2" height="2" fill="#FFF"/></svg>`,
+      bot: `<svg width="40" height="40" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="3" width="8" height="6" fill="#94A3B8"/><rect x="5" y="4" width="6" height="4" fill="#0F172A"/><rect x="6" y="5" width="1" height="2" fill="#34D399"/><rect x="9" y="5" width="1" height="2" fill="#34D399"/><rect x="5" y="9" width="6" height="4" fill="#475569"/></svg>`
+    };
+
+    const FOLDERS = [
+      { id: 'product', name: 'Strategy', sp: 'knight', sub: 'Helps you make clear decisions, measure goals, and test new ideas', bg: 'linear-gradient(145deg,rgba(167,139,250,0.55),rgba(99,102,241,0.42))' },
+      { id: 'media', name: 'Content', sp: 'scroll', sub: 'Downloads manga chapters and translates articles or comics', bg: 'linear-gradient(145deg,rgba(251,146,60,0.55),rgba(234,88,12,0.42))' },
+      { id: 'design', name: 'Design', sp: 'wizard', sub: 'Turns layouts into polished web pages and portfolio case studies', bg: 'linear-gradient(145deg,rgba(251,113,133,0.52),rgba(192,38,211,0.42))' },
+      { id: 'visual3d', name: '3D & Motion', sp: 'cube', sub: 'Builds interactive 3D models and depth effects from a single photo', bg: 'linear-gradient(145deg,rgba(56,189,248,0.55),rgba(37,99,235,0.42))' },
+      { id: 'engineering', name: 'Ops', sp: 'bot', sub: 'Sets up your Mac tools and manages your AI helpers automatically', bg: 'linear-gradient(145deg,rgba(148,163,184,0.42),rgba(30,41,59,0.58))' }
+    ];
+
+    const SKILLS = [
+      { name: 'design-principles', folder: 'product', sp: 'knight', desc: 'Helps you choose between two conflicting design options using clear priority rules.', when: 'When deciding trade-offs', projects: { 'tf-blog': true, 'tf-portfolio': true } },
+      { name: 'project-goals', folder: 'product', sp: 'trophy', desc: 'Tracks clear before-and-after numbers so you know if an update actually worked.', when: 'When setting milestones', projects: { 'tf-blog': true, 'tf-portfolio': true } },
+      { name: 'empirical-research', folder: 'product', sp: 'potion', desc: 'Tests new ideas with small, quick experiments before spending lots of time building.', when: 'Before starting a new feature', projects: { 'tf-blog': true, 'tf-portfolio': true } },
+      { name: 'x-growth-acquisition', folder: 'product', sp: 'trophy', desc: 'Turns your open-source project into high-bookmark X posts, 4-line intros, and reply growth loops.', when: 'When launching on X', projects: { 'tf-blog': true, 'tf-portfolio': true } },
+      { name: 'manga-download', folder: 'media', sp: 'scroll', desc: 'Fetches and organizes manga chapters cleanly for your personal blog.', when: 'Adding new manga series', projects: { 'tf-blog': true, 'tf-portfolio': false } },
+      { name: 'translation', folder: 'media', sp: 'globe', desc: 'Translates blog posts and manga scripts naturally between Japanese, Chinese, and English.', when: 'Translating posts or comics', projects: { 'tf-blog': true, 'tf-portfolio': true } },
+      { name: 'projectDlayout', folder: 'design', sp: 'wizard', desc: 'Formats portfolio case studies with clean hero images, two-column overview, and numbered steps.', when: 'Updating portfolio projects', projects: { 'tf-blog': false, 'tf-portfolio': true } },
+      { name: 'figma-design-to-code', folder: 'design', sp: 'wizard', desc: 'Turns your Figma screens directly into working website pages.', when: 'Building screens from Figma', projects: { 'tf-blog': false, 'tf-portfolio': true } },
+      { name: 'figma-generate-design', folder: 'design', sp: 'wizard', desc: 'Sends your live website layout back into organized Figma frames.', when: 'Syncing web back to Figma', projects: { 'tf-blog': false, 'tf-portfolio': false } },
+      { name: 'web-app-development', folder: 'design', sp: 'wizard', desc: 'Designs and polishes websites, landing pages, and visual layouts.', when: 'Improving blog or site UI', projects: { 'tf-blog': true, 'tf-portfolio': false } },
+      { name: 'generative_ui', folder: 'design', sp: 'wizard', desc: 'Creates interactive visual mockups you can click and test immediately.', when: 'Trying out new page ideas', projects: { 'tf-blog': false, 'tf-portfolio': false } },
+      { name: 'img2threejs', folder: 'visual3d', sp: 'cube', desc: 'Turns a single product photo into a spinning, interactive 3D model.', when: 'Creating 3D portfolio visuals', projects: { 'tf-blog': false, 'tf-portfolio': true } },
+      { name: 'figma-3d-transforms', folder: 'visual3d', sp: 'cube', desc: 'Adds 3D tilt, depth, and card-flip motion to flat designs.', when: 'Making hero graphics pop', projects: { 'tf-blog': false, 'tf-portfolio': false } },
+      { name: 'agy-customizations', folder: 'engineering', sp: 'bot', desc: 'Organizes and updates your personal collection of AI helpers.', when: 'Adding or editing helpers', projects: { 'tf-blog': false, 'tf-portfolio': false } },
+      { name: 'env-setup', folder: 'engineering', sp: 'bot', desc: 'Checks and prepares tools automatically on both Intel and M4 Macs.', when: 'Setting up on a new Mac', projects: { 'tf-blog': false, 'tf-portfolio': false } }
+    ];
+
+    const PROJECTS = [
+      {
+        id: 'tf-blog', name: 'TF-personal-blog', full: 'TF-personal-blog-online/', icon: 'blog',
+        bg: 'linear-gradient(145deg,rgba(56,189,248,0.58),rgba(37,99,235,0.44))',
+        starters: ['Translate latest manga chapter', 'Organize my blog home page', 'Check Cloudflare links'],
+        threads: [
+          { id: 't1', title: 'Manga Translation Workflow', time: 'Today', msgs: [{ r: 'user', t: 'Help me download and translate the next manga chapter for my blog.' }, { r: 'agent', t: 'Your active helpers manga-download and translation are ready! Share a chapter link or tell me the series name and I will preview the translated pages before saving.' }] },
+          { id: 't2', title: 'Voice Controlled MacBook', time: '4d', msgs: [{ r: 'user', t: 'Make it easy for me to dictate blog drafts hands-free.' }, { r: 'agent', t: 'Tap Speak in the bottom bar anytime — I will turn your spoken ideas into clean blog paragraphs.' }] }
+        ]
+      },
+      {
+        id: 'tf-portfolio', name: 'tongfang.github.io', full: 'tongfangsun-collab.github.io', icon: 'portfolio',
+        bg: 'linear-gradient(145deg,rgba(167,139,250,0.58),rgba(99,102,241,0.44))',
+        starters: ['Format a new case study', 'Build a 3D showcase from a photo', 'Audit layout contrast'],
+        threads: [
+          { id: 'p1', title: 'Portfolio Case Study Refresh', time: '6d', msgs: [{ r: 'user', t: 'Organize my Metropolitan Museum Art case study with clean cards.' }, { r: 'agent', t: 'Your active helper projectDlayout is turned ON. I formatted your overview into a 2-column summary with numbered visual walkthrough cards.' }] }
+        ]
+      }
+    ];
+
+    const APPS = [
+      { id: 'brave', name: 'Brave', icon: 'brave', bg: 'linear-gradient(145deg,rgba(255,255,255,0.34),rgba(251,84,43,0.22))', fn: 'openBrave()' },
+      { id: 'figma', name: 'Figma', icon: 'figma', bg: 'linear-gradient(145deg,rgba(44,44,52,0.88),rgba(22,22,28,0.82))', fn: 'openFigma()' },
+      { id: 'drive', name: 'Google Drive', icon: 'drive', bg: 'linear-gradient(145deg,rgba(255,255,255,0.45),rgba(226,232,240,0.25))', fn: 'openDrive()' },
+      { id: 'github', name: 'GitHub', icon: 'github', bg: 'linear-gradient(145deg,rgba(36,41,47,0.86),rgba(13,17,23,0.82))', fn: 'openGithub()' },
+      { id: 'sheets', name: 'Sheets', icon: 'sheets', bg: 'linear-gradient(145deg,rgba(255,255,255,0.35),rgba(16,185,129,0.22))', fn: 'openSheets()' }
+    ];
+
+    const running = new Set(['tf-blog', 'brave', 'figma', 'drive']);
+    let curFolder = 'product', curProj = null, curThreadId = null;
+
+    function shrink(svg, sz = 30) { return svg.replace(/width="\d+"/, `width="${sz}"`).replace(/height="\d+"/, `height="${sz}"`); }
+
+    function renderHome() {
+      document.getElementById('grid-projects').innerHTML = PROJECTS.map(p => {
+        const activeCount = SKILLS.filter(s => s.projects[p.id]).length;
+        return `<button onclick="openProject('${p.id}')" class="flex flex-col items-center gap-2 cursor-pointer">
+          <div class="relative"><div class="squircle w-[72px] h-[72px] flex items-center justify-center" style="background:${p.bg}">${ICONS[p.icon]}</div>
+          <span class="absolute -top-1.5 -right-1.5 px-1.5 h-5 rounded-full bg-[#0A84FF] text-[11px] font-semibold flex items-center justify-center border border-white/30" title="${activeCount} active helpers">${activeCount}</span></div>
+          <span class="lbl text-xs font-medium">${p.name}</span></button>`;
+      }).join('');
+
+      document.getElementById('grid-apps').innerHTML = APPS.map(a => `
+        <button onclick="${a.fn}" class="flex flex-col items-center gap-2 cursor-pointer">
+          <div class="relative"><div class="squircle w-[72px] h-[72px] flex items-center justify-center" style="background:${a.bg}">${ICONS[a.icon]}</div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#0e172e]"></span></div>
+          <span class="lbl text-xs font-medium">${a.name}</span>
+        </button>`).join('');
+
+      document.getElementById('grid-folders').innerHTML = FOLDERS.map(f => {
+        const list = SKILLS.filter(s => s.folder === f.id);
+        const onCount = list.filter(s => s.projects['tf-blog'] || s.projects['tf-portfolio']).length;
+        return `<button onclick="openFolder('${f.id}')" class="flex flex-col items-center gap-2 cursor-pointer">
+          <div class="relative"><div class="squircle w-[72px] h-[72px] flex items-center justify-center" style="background:${f.bg}">${PIXEL[f.sp]}</div>
+          <span class="absolute -top-1.5 -right-1.5 px-1.5 h-5 rounded-full bg-slate-900/90 text-[11px] font-semibold flex items-center justify-center border border-white/30">${onCount}/${list.length}</span></div>
+          <span class="lbl text-xs font-medium">${f.name}</span></button>`;
+      }).join('');
+
+      const dockBtn = (label, svg, bg, onClick, isRun) => `
+        <div class="dock-item">
+          <span class="dock-tip">${label}</span>
+          <button onclick="${onClick}" class="dock-btn" style="background:${bg}">${shrink(svg, 30)}</button>
+          <span class="dock-dot" style="opacity:${isRun ? 1 : 0}"></span>
+        </div>`;
+
+      document.getElementById('os-dock').innerHTML =
+        PROJECTS.map(p => dockBtn(p.name, ICONS[p.icon], p.bg, `openProject('${p.id}')`, running.has(p.id))).join('') +
+        `<div class="w-px h-10 bg-white/25 mx-0.5"></div>` +
+        APPS.map(a => dockBtn(a.name, ICONS[a.icon], a.bg, a.fn, running.has(a.id))).join('') +
+        `<div class="w-px h-10 bg-white/25 mx-0.5"></div>` +
+        dockBtn('All AI Helpers', PIXEL.knight, FOLDERS[0].bg, `openFolder('all')`, false);
+    }
+
+    // ==================== iPadOS GLASS FOLDER OVERLAY ====================
+    function openFolder(folderId) {
+      curFolder = folderId;
+      const f = FOLDERS.find(x => x.id === folderId);
+      const ic = document.getElementById('fo-icon');
+      if (f) {
+        ic.style.background = f.bg; ic.innerHTML = shrink(PIXEL[f.sp], 32);
+        document.getElementById('fo-title').textContent = `${f.name} Folder`;
+        document.getElementById('fo-sub').textContent = f.sub;
+        document.getElementById('fo-all-btn').style.display = 'inline-flex';
+      } else {
+        ic.style.background = FOLDERS[0].bg; ic.innerHTML = shrink(PIXEL.knight, 32);
+        document.getElementById('fo-title').textContent = 'All AI Helpers';
+        document.getElementById('fo-sub').textContent = 'Flip any green switch to turn a helper ON or OFF for your projects.';
+        document.getElementById('fo-all-btn').style.display = 'none';
+      }
+      renderFolderContents();
+      const el = document.getElementById('folder-overlay');
+      el.classList.remove('hidden'); el.classList.add('flex');
+    }
+    function closeFolder() { const el = document.getElementById('folder-overlay'); el.classList.add('hidden'); el.classList.remove('flex'); }
+
+    function renderFolderContents() {
+      const tabs = [{ id: 'all', name: `All (${SKILLS.length})` }].concat(FOLDERS.map(f => ({ id: f.id, name: `${f.name} (${SKILLS.filter(s => s.folder === f.id).length})` })));
+      document.getElementById('fo-tabs').innerHTML = tabs.map(t => `<button onclick="openFolder('${t.id}')" class="px-3 py-1 rounded-full text-xs cursor-pointer ${curFolder === t.id ? 'bg-[#0A84FF] text-white font-semibold' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">${t.name}</button>`).join('');
+
+      const list = curFolder === 'all' ? SKILLS : SKILLS.filter(s => s.folder === curFolder);
+      document.getElementById('fo-skills').innerHTML = list.map(s => {
+        const isAnyOn = s.projects['tf-blog'] || s.projects['tf-portfolio'];
+        return `
+          <div class="rounded-2xl bg-white/8 border border-white/15 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">${shrink(PIXEL[s.sp], 28)}</div>
+                  <div>
+                    <div class="text-sm font-semibold text-white">${s.name}</div>
+                    <div class="text-[11px] text-slate-400">${s.when}</div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isAnyOn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' : 'bg-white/10 text-slate-400'}">${isAnyOn ? 'Active' : 'Off'}</span>
+              </div>
+              <p class="text-xs text-slate-200 leading-relaxed">${s.desc}</p>
+            </div>
+            <div class="pt-2.5 border-t border-white/10 space-y-2">
+              ${PROJECTS.map(p => `
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-300">Enabled on <strong>${p.name}</strong></span>
+                  <button type="button" onclick="toggleSkill('${s.name}','${p.id}')" class="ios-switch ${s.projects[p.id] ? 'on' : ''}" aria-label="Toggle ${s.name} on ${p.name}"></button>
+                </div>`).join('')}
+              <button onclick="closeFolder(); openProject('${s.projects['tf-blog'] ? 'tf-blog' : 'tf-portfolio'}', 'Use ${s.name} to help me right now')" class="w-full mt-1 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-sky-300 cursor-pointer">Try This Helper in Project ›</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleSkill(skillName, projId) {
+      const s = SKILLS.find(x => x.name === skillName);
+      if (!s) return;
+      s.projects[projId] = !s.projects[projId];
+      renderFolderContents();
+      renderHome();
+      if (curProj && curProj.id === projId) renderProjectActiveHelpers();
+    }
+
+    function closeViews() {
+      ['view-project', 'view-brave', 'view-figma', 'view-drive', 'view-github', 'view-sheets'].forEach(id => {
+        const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex');
+      });
+      renderHome();
+    }
+
+    // ==================== 1. PROJECT VIEW ====================
+    function openProject(projId, prefill = '') {
+      closeViews();
+      curProj = PROJECTS.find(p => p.id === projId);
+      if (!curProj) return;
+      running.add(projId);
+      curThreadId = curProj.threads[0].id;
+      const ic = document.getElementById('pv-icon');
+      ic.style.background = curProj.bg; ic.innerHTML = shrink(ICONS[curProj.icon], 20);
+      document.getElementById('pv-title').textContent = curProj.full;
+      document.getElementById('pv-sub').textContent = 'Chats & Voice Assistant';
+      renderProjectThreads(); renderProjectActiveHelpers(); renderProjectMessages();
+      document.getElementById('pv-starters').innerHTML = curProj.starters.map(st => `<button onclick="document.getElementById('pv-input').value='${st}'; document.getElementById('pv-input').focus()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs text-slate-200 cursor-pointer">${st}</button>`).join('');
+      const v = document.getElementById('view-project'); v.classList.remove('hidden'); v.classList.add('flex');
+      if (prefill) { document.getElementById('pv-input').value = prefill; document.getElementById('pv-input').focus(); }
+    }
+    function renderProjectActiveHelpers() {
+      const active = SKILLS.filter(s => s.projects[curProj.id]);
+      document.getElementById('pv-active-helpers').innerHTML = active.map(s => `<button onclick="openFolder('${s.folder}')" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs inline-flex items-center gap-1 cursor-pointer hover:bg-emerald-500/30"><span>★</span><span>${s.name}</span></button>`).join('') || '<span class="text-xs text-slate-400">No helpers turned ON</span>';
+    }
+    function renderProjectThreads() {
+      const q = (document.getElementById('pv-search').value || '').toLowerCase();
+      document.getElementById('pv-threads').innerHTML = curProj.threads.filter(t => !q || t.title.toLowerCase().includes(q)).map(t => `
+        <button onclick="curThreadId='${t.id}'; renderProjectThreads(); renderProjectMessages()" class="w-full text-left p-2.5 rounded-xl cursor-pointer ${t.id === curThreadId ? 'bg-[#0A84FF]/25 border border-sky-400/40' : 'hover:bg-white/8'}">
+          <div class="flex justify-between text-xs font-semibold"><span class="truncate">${t.title}</span><span class="text-slate-400 ml-2">${t.time}</span></div>
+          <div class="text-xs text-slate-400 truncate mt-0.5">${t.msgs[t.msgs.length - 1]?.t || 'New chat'}</div>
+        </button>`).join('');
+    }
+    function renderProjectMessages() {
+      const t = curProj.threads.find(x => x.id === curThreadId);
+      if (!t) return;
+      document.getElementById('pv-chat-title').textContent = t.title;
+      const el = document.getElementById('pv-messages');
+      el.innerHTML = t.msgs.map(m => `<div class="flex ${m.r === 'user' ? 'justify-end' : 'justify-start'}"><div class="max-w-[78%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${m.r === 'user' ? 'bg-[#0A84FF] text-white rounded-br-sm' : 'bg-[#1D2438] border border-white/10 text-slate-100 rounded-bl-sm'}">${m.t}</div></div>`).join('');
+      el.scrollTop = el.scrollHeight;
+    }
+    function newProjectChat() {
+      const nt = { id: 't' + Date.now(), title: 'New Conversation', time: 'Now', msgs: [{ r: 'agent', t: `Ready in ${curProj.name}! Ask a question or tap Speak.` }] };
+      curProj.threads.unshift(nt); curThreadId = nt.id; renderProjectThreads(); renderProjectMessages(); document.getElementById('pv-input').focus();
+    }
+    function sendProjectMsg(e) {
+      e.preventDefault();
+      const inp = document.getElementById('pv-input'); const txt = inp.value.trim(); if (!txt) return;
+      const t = curProj.threads.find(x => x.id === curThreadId);
+      t.msgs.push({ r: 'user', t: txt }); if (t.title === 'New Conversation') t.title = txt.slice(0, 34);
+      inp.value = ''; renderProjectThreads(); renderProjectMessages();
+      const activeNames = SKILLS.filter(s => s.projects[curProj.id]).map(s => s.name).join(', ');
+      setTimeout(() => {
+        t.msgs.push({ r: 'agent', t: `Got it! Using your active helpers (${activeNames || 'default assistant'}), I prepared a safe preview plan for "${txt}". Want me to apply it or tweak anything first?` });
+        renderProjectThreads(); renderProjectMessages();
+      }, 320);
+    }
+    function toggleMic() {
+      const btn = document.getElementById('pv-mic'); const inp = document.getElementById('pv-input');
+      btn.textContent = '🔴 Listening...';
+      setTimeout(() => { inp.value = 'Translate chapter 12 and preview it for my blog'; btn.textContent = '🎙️ Speak'; inp.focus(); }, 700);
+    }
+
+    // ==================== 2. INTERACTIVE BRAVE ====================
+    let braveTabs = [{ id: 1, title: 'YouTube', page: 'youtube', url: 'https://www.youtube.com' }, { id: 2, title: 'Brave Search', page: 'search', url: 'https://search.brave.com' }];
+    let curBraveId = 1, shieldsOn = true, shieldsBlocked = 14;
+    function openBrave() { closeViews(); running.add('brave'); renderBrave(); const v = document.getElementById('view-brave'); v.classList.remove('hidden'); v.classList.add('flex'); }
+    function addBraveTab(page = 'search') { const id = Date.now(); braveTabs.push({ id, title: 'New Tab', page, url: 'https://search.brave.com' }); curBraveId = id; renderBrave(); }
+    function closeBraveTab(id, ev) { ev.stopPropagation(); braveTabs = braveTabs.filter(t => t.id !== id); if (!braveTabs.length) addBraveTab('search'); else { curBraveId = braveTabs[0].id; renderBrave(); } }
+    function braveNavPage(page, query = '') {
+      const t = braveTabs.find(x => x.id === curBraveId); if (!t) return;
+      t.page = page; t.query = query;
+      t.title = page === 'youtube' ? 'YouTube' : (query ? `Search: ${query}` : 'Brave Search');
+      t.url = page === 'youtube' ? 'https://www.youtube.com' : `https://search.brave.com${query ? '?q=' + encodeURIComponent(query) : ''}`;
+      if (shieldsOn) shieldsBlocked += 2;
+      renderBrave();
+    }
+    function submitBraveUrl(e) { e.preventDefault(); const v = document.getElementById('brave-url').value.trim(); if (v.toLowerCase().includes('youtube')) braveNavPage('youtube'); else braveNavPage('search', v); }
+    function toggleBraveShields() { shieldsOn = !shieldsOn; renderBrave(); }
+    function renderBrave() {
+      document.getElementById('brave-tabs').innerHTML = braveTabs.map(t => `
+        <div onclick="curBraveId=${t.id}; renderBrave()" class="px-3.5 py-1.5 rounded-t-xl text-xs flex items-center gap-2 cursor-pointer ${t.id === curBraveId ? 'bg-[#242530] text-white font-semibold' : 'text-slate-400 hover:bg-white/5'}">
+          <span class="truncate max-w-[130px]">${t.title}</span><button onclick="closeBraveTab(${t.id}, event)" class="hover:text-white cursor-pointer">×</button>
+        </div>`).join('');
+      const cur = braveTabs.find(x => x.id === curBraveId) || braveTabs[0];
+      document.getElementById('brave-url').value = cur.url;
+      const sh = document.getElementById('brave-shields');
+      sh.textContent = shieldsOn ? `🦁 ${shieldsBlocked} blocked` : '🦁 Shields Off';
+      const body = document.getElementById('brave-body');
+      if (cur.page === 'youtube') {
+        body.innerHTML = `<div class="p-6 max-w-4xl mx-auto space-y-5"><div class="flex items-center justify-between border-b border-white/10 pb-3"><span class="font-bold text-base"><span class="px-1.5 py-0.5 rounded bg-red-600 text-xs mr-1.5">▶</span>YouTube</span><span class="text-xs text-emerald-400">${shieldsOn ? `Brave Shields blocked ${shieldsBlocked} ads & trackers` : 'Shields paused'}</span></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-4">${['Designing an iPad OS for AI Beginners', 'Open-Source Vector Design in Graphite', 'Translating Manga Faster with AI Helpers'].map(v => `<button onclick="askBraveAi('Summarize video: ${v}')" class="text-left rounded-2xl bg-[#1A1A22] hover:bg-[#242430] overflow-hidden border border-white/10 cursor-pointer"><div class="aspect-video bg-gradient-to-br from-orange-600/80 to-indigo-900 flex items-center justify-center text-3xl">▶</div><div class="p-3 text-xs font-semibold">${v}</div></button>`).join('')}</div></div>`;
+      } else {
+        body.innerHTML = `<div class="p-8 max-w-2xl mx-auto space-y-5"><div class="text-2xl font-bold flex items-center gap-2"><span>🦁</span><span>Brave Search</span></div><p class="text-xs text-slate-300">${cur.query ? `Showing private results for <strong>"${cur.query}"</strong>:` : 'Type any topic or website in the top bar and press Enter.'}</p><div class="space-y-3">${['Graphite — Free Open-Source Vector Editor', 'iPadOS Human Interface Guidelines', 'TF-personal-blog Manga Translation Tips'].map(r => `<button onclick="askBraveAi('Explain: ${r}')" class="w-full text-left p-4 rounded-2xl bg-[#1A1B24] hover:bg-[#232532] border border-white/10 cursor-pointer"><div class="text-sm font-semibold text-sky-400">${r}</div><div class="text-xs text-slate-400 mt-1">Click to summarize with your AI Assistant on the right →</div></button>`).join('')}</div></div>`;
+      }
+    }
+    function askBraveAi(txt) {
+      const box = document.getElementById('brave-ai-msgs');
+      box.innerHTML += `<div class="p-2.5 rounded-2xl bg-[#FB542B] text-white ml-6">${txt}</div>`;
+      setTimeout(() => { box.innerHTML += `<div class="p-2.5 rounded-2xl bg-white/10 text-slate-200 mr-4">Done! Here is a clean plain-English summary for "${txt}". Ready to drop into <strong>TF-personal-blog</strong>.</div>`; box.scrollTop = box.scrollHeight; }, 260);
+    }
+    function submitBraveAi(e) { e.preventDefault(); const i = document.getElementById('brave-ai-in'); if (i.value.trim()) { askBraveAi(i.value.trim()); i.value = ''; } }
+
+    // ==================== 3. INTERACTIVE ZERO-LOGIN FIGMA STUDIO ====================
+    let figShapes = [
+      { id: 1, type: 'rect', name: 'Hero Card', x: 40, y: 40, w: 480, h: 150, r: 22, fill: '#3B82F6', text: 'Antigravity iPad OS' },
+      { id: 2, type: 'rect', name: 'Action Button', x: 40, y: 220, w: 190, h: 56, r: 16, fill: '#10B981', text: 'Get Started' },
+      { id: 3, type: 'circle', name: 'Accent Orb', x: 380, y: 210, w: 110, h: 110, r: 999, fill: '#A855F7', text: '' }
+    ];
+    let selFigId = 1, dragFig = null;
+    function openFigma() { closeViews(); running.add('figma'); renderFigma(); const v = document.getElementById('view-figma'); v.classList.remove('hidden'); v.classList.add('flex'); }
+    function addFigmaShape(type) {
+      const id = Date.now();
+      figShapes.push({ id, type, name: type === 'circle' ? 'Circle' : type === 'text' ? 'Headline' : 'Card', x: 90, y: 90, w: type === 'circle' ? 96 : 180, h: type === 'circle' ? 96 : 64, r: type === 'circle' ? 999 : 14, fill: type === 'text' ? 'transparent' : '#F97316', text: type === 'text' ? 'New Label' : '' });
+      selFigId = id; renderFigma();
+    }
+    function renderFigma() {
+      document.getElementById('fig-layers').innerHTML = figShapes.map(s => `<button onclick="selFigId=${s.id}; renderFigma()" class="w-full text-left px-2.5 py-1.5 rounded-lg cursor-pointer ${s.id === selFigId ? 'bg-[#0D99FF] text-white font-semibold' : 'hover:bg-white/10 text-slate-300'}">${s.name}</button>`).join('');
+      const board = document.getElementById('fig-artboard');
+      board.innerHTML = '';
+      figShapes.forEach(s => {
+        const el = document.createElement('div');
+        el.style.cssText = `position:absolute;left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;border-radius:${s.r}px;background:${s.fill};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;cursor:move;${s.id === selFigId ? 'outline:2px solid #0D99FF;outline-offset:2px;' : ''}`;
+        el.textContent = s.text;
+        el.onmousedown = ev => {
+          selFigId = s.id;
+          dragFig = { shape: s, sx: ev.clientX - s.x, sy: ev.clientY - s.y };
+          renderFigmaProps();
+        };
+        board.appendChild(el);
+      });
+      renderFigmaProps();
+    }
+    window.addEventListener('mousemove', ev => {
+      if (!dragFig) return;
+      dragFig.shape.x = Math.max(0, Math.min(480, ev.clientX - dragFig.sx));
+      dragFig.shape.y = Math.max(0, Math.min(320, ev.clientY - dragFig.sy));
+      renderFigma();
+    });
+    window.addEventListener('mouseup', () => { dragFig = null; });
+    function renderFigmaProps() {
+      const s = figShapes.find(x => x.id === selFigId); if (!s) return;
+      document.getElementById('fig-props').innerHTML = `
+        <div><label class="text-slate-400">Text Label</label><input value="${s.text}" oninput="figShapes.find(x=>x.id===${s.id}).text=this.value; renderFigma()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-[#181818] border border-white/15 text-white" /></div>
+        <div><label class="text-slate-400">Fill Color</label><div class="flex gap-1.5 mt-1.5">${['#3B82F6','#10B981','#A855F7','#F97316','#EC4899','#EAB308'].map(c => `<button onclick="figShapes.find(x=>x.id===${s.id}).fill='${c}'; renderFigma()" class="w-6 h-6 rounded-full cursor-pointer border border-white/30" style="background:${c}"></button>`).join('')}</div></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="text-slate-400">Width</label><input type="number" value="${s.w}" oninput="figShapes.find(x=>x.id===${s.id}).w=Number(this.value)||40; renderFigma()" class="w-full mt-1 px-2 py-1 rounded bg-[#181818] border border-white/15 text-white" /></div>
+          <div><label class="text-slate-400">Radius</label><input type="number" value="${s.r}" oninput="figShapes.find(x=>x.id===${s.id}).r=Number(this.value)||0; renderFigma()" class="w-full mt-1 px-2 py-1 rounded bg-[#181818] border border-white/15 text-white" /></div>
+        </div>
+        <button onclick="figShapes=figShapes.filter(x=>x.id!==${s.id}); selFigId=figShapes[0]?.id||0; renderFigma()" class="w-full py-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/30 cursor-pointer">Delete Layer</button>`;
+    }
+    function exportFigmaSvg() {
+      const t = document.getElementById('fig-toast');
+      t.textContent = '✓ Exported clean SVG vector (' + figShapes.length + ' layers)';
+      t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    // ==================== 4. INTERACTIVE GOOGLE DRIVE ====================
+    let gdNav = 'My Drive', gdSel = 0;
+    const GD_FILES = [
+      { name: 'Blog Content Roadmap', type: 'Doc', color: 'bg-[#4285F4]', mod: 'Today', body: '1. Publish new translated manga chapter\n2. Refine iPad OS quick recipes\n3. Update portfolio hero cards' },
+      { name: 'Manga Translation Glossary', type: 'Sheet', color: 'bg-[#0F9D58]', mod: 'Yesterday', body: 'Japanese -> English Notes:\n- Keep character honorifics natural\n- Match panel tone cleanly' },
+      { name: 'Met Museum Case Study Notes', type: 'Doc', color: 'bg-[#4285F4]', mod: 'Dec 21', body: 'Overview: Mobile visitor guide redesign\nStep 1: Wayfinding interviews\nStep 2: Interactive map prototype' }
+    ];
+    function openDrive() { closeViews(); running.add('drive'); renderDrive(); const v = document.getElementById('view-drive'); v.classList.remove('hidden'); v.classList.add('flex'); }
+    function createNewDriveDoc() { GD_FILES.unshift({ name: `Untitled Note ${GD_FILES.length + 1}`, type: 'Doc', color: 'bg-[#4285F4]', mod: 'Just now', body: 'Start typing your new document here...' }); gdSel = 0; renderDrive(); document.getElementById('gd-doc-editor').focus(); }
+    function saveDriveDocEdit() { if (GD_FILES[gdSel]) GD_FILES[gdSel].body = document.getElementById('gd-doc-editor').value; }
+    function renderDrive() {
+      document.getElementById('gd-nav').innerHTML = ['Home', 'My Drive', 'Shared with me', 'Recent', 'Starred'].map(n => `<button onclick="gdNav='${n}'; document.getElementById('gd-heading').textContent='${n}'; renderDrive()" class="w-full text-left px-3.5 py-2 rounded-full cursor-pointer ${gdNav === n ? 'bg-[#C2E7FF] text-[#001D35] font-semibold' : 'text-[#444746] hover:bg-[#E9EEF6]'}">${n}</button>`).join('');
+      const q = (document.getElementById('gd-search').value || '').toLowerCase();
+      document.getElementById('gd-list').innerHTML = GD_FILES.map((f, i) => ({ f, i })).filter(x => !q || x.f.name.toLowerCase().includes(q)).map(({ f, i }) => `
+        <button onclick="gdSel=${i}; renderDrive()" class="w-full px-4 py-3 flex items-center justify-between text-xs cursor-pointer ${gdSel === i ? 'bg-[#C2E7FF]/45 font-semibold' : 'hover:bg-[#F0F4F9]'}">
+          <span class="flex items-center gap-2.5"><span class="w-5 h-5 rounded ${f.color} text-white text-[10px] flex items-center justify-center">${f.type[0]}</span><span>${f.name}</span></span>
+          <span class="text-[#5F6368]">${f.mod}</span>
+        </button>`).join('');
+      const cur = GD_FILES[gdSel] || GD_FILES[0];
+      document.getElementById('gd-doc-title').textContent = cur.name;
+      document.getElementById('gd-doc-editor').value = cur.body;
+    }
+    function askDriveAi(txt) {
+      const box = document.getElementById('gd-ai-msgs');
+      box.innerHTML += `<div class="p-2.5 rounded-2xl bg-[#0B57D0] text-white ml-6">${txt}</div>`;
+      setTimeout(() => { box.innerHTML += `<div class="p-2.5 rounded-2xl bg-white border border-[#E1E5EA] mr-4">Done for <strong>${GD_FILES[gdSel].name}</strong>! Your summary is ready to paste into your blog or project.</div>`; box.scrollTop = box.scrollHeight; }, 260);
+    }
+    function submitDriveAi(e) { e.preventDefault(); const i = document.getElementById('gd-ai-in'); if (i.value.trim()) { askDriveAi(i.value.trim()); i.value = ''; } }
+
+    // ==================== 5. INTERACTIVE GITHUB & SHEETS ====================
+    const REPOS = [
+      { name: 'antigravity-ipad-os', desc: 'iPad-style home screen for everyday AI workflows', files: ['README.md', 'PRINCIPLES.md', 'GOALS.md', 'start-mac.sh'] },
+      { name: 'TF-personal-blog-online', desc: 'Personal blog & manga translation site', files: ['posts/', 'manga/', 'config.yml'] },
+      { name: 'tongfangsun-collab.github.io', desc: 'UX design portfolio & case studies', files: ['index.html', 'case-studies/met-museum.html', 'assets/'] }
+    ];
+    function openGithub() { closeViews(); running.add('github'); selectRepo(0); const v = document.getElementById('view-github'); v.classList.remove('hidden'); v.classList.add('flex'); }
+    function selectRepo(idx) {
+      const r = REPOS[idx];
+      document.getElementById('gh-body').innerHTML = `<div class="p-5 rounded-2xl bg-[#161B22] border border-[#30363D] space-y-3"><div class="text-lg font-semibold text-sky-400">tongfangsun-collab / ${r.name}</div><p class="text-xs text-slate-300">${r.desc}</p><div class="divide-y divide-[#30363D] border border-[#30363D] rounded-xl overflow-hidden text-xs">${r.files.map(f => `<div class="px-4 py-2.5 bg-[#0D1117]">📄 ${f}</div>`).join('')}</div></div>`;
+    }
+    const SHEET = [{ name: 'Chapter 11', proj: 'TF-personal-blog', st: 'Published', pages: 24 }, { name: 'Chapter 12', proj: 'TF-personal-blog', st: 'Translating', pages: 32 }, { name: 'Met Museum Case Study', proj: 'tongfang.github.io', st: 'Review', pages: 12 }];
+    function openSheets() { closeViews(); running.add('sheets'); renderSheets(); const v = document.getElementById('view-sheets'); v.classList.remove('hidden'); v.classList.add('flex'); }
+    function renderSheets() {
+      const sum = SHEET.reduce((a, b) => a + (Number(b.pages) || 0), 0);
+      document.getElementById('sheet-sum').textContent = `Total Pages (SUM): ${sum}`;
+      document.getElementById('sheet-rows').innerHTML = SHEET.map((r, i) => `<tr><td class="p-3 font-medium">${r.name}</td><td class="p-3 text-slate-600">${r.proj}</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${r.st}</span></td><td class="p-2 text-right"><input type="number" value="${r.pages}" oninput="SHEET[${i}].pages=Number(this.value)||0; renderSheets()" class="w-20 text-right px-2 py-1 rounded border border-[#DADCE0]" /></td></tr>`).join('');
+    }
+
+    // ==================== SPOTLIGHT ====================
+    function openSpotlight() { const m = document.getElementById('spot-modal'); m.classList.remove('hidden'); m.classList.add('flex'); const i = document.getElementById('spot-in'); i.value = ''; renderSpotlight(); i.focus(); }
+    function closeSpotlight() { const m = document.getElementById('spot-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function renderSpotlight() {
+      const q = (document.getElementById('spot-in').value || '').toLowerCase();
+      const items = [
+        ...PROJECTS.map(p => ({ l: p.name, s: 'Project', fn: `closeSpotlight(); openProject('${p.id}')` })),
+        ...APPS.map(a => ({ l: a.name, s: 'App', fn: `closeSpotlight(); ${a.fn}` })),
+        ...SKILLS.map(s => ({ l: s.name, s: `AI Helper • ${FOLDERS.find(f => f.id === s.folder)?.name}`, fn: `closeSpotlight(); openFolder('${s.folder}')` }))
+      ].filter(x => !q || x.l.toLowerCase().includes(q) || x.s.toLowerCase().includes(q));
+      document.getElementById('spot-res').innerHTML = items.slice(0, 10).map(x => `<button onclick="${x.fn}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer"><div class="font-semibold text-white">${x.l}</div><div class="text-slate-400">${x.s}</div></button>`).join('');
+    }
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSpotlight(); }
+      else if (e.key === 'Escape') { closeSpotlight(); closeFolder(); }
+    });
+    renderHome();
+  </script>
+</body>
+</html>
