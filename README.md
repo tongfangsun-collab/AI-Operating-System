@@ -1,5 +1,9 @@
 # AI Operating System
 
+<p align="left">
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
 ### **AI should not be a chatbot. It should be an Operating System.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)

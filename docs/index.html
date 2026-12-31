@@ -81,8 +81,9 @@
       <div class="flex items-center gap-2.5">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span>AI Ready</span>
+          <span id="txt-ai-ready">AI Ready</span>
         </span>
+        <button id="lang-toggle-btn" onclick="toggleLang()" class="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-medium cursor-pointer" title="Switch language / 切换中英文">EN / 中文</button>
         <a href="https://github.com/tongfangsun-collab/AI-Operating-System" target="_blank" rel="noopener" class="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-medium no-underline">★ GitHub</a><span class="text-white/85">100%</span>
       </div>
     </header>
@@ -91,22 +92,22 @@
       <!-- Friendly Everyday Starter Bar (No Blank Screen!) -->
       <section class="liquid-glass rounded-[24px] p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="text-xs font-semibold uppercase tracking-wider text-amber-200">Quick Start</div>
-          <div class="text-sm font-medium text-white mt-0.5">Tap any app, project, or helper folder below — works just like your iPad.</div>
+          <div id="txt-qs-kicker" class="text-xs font-semibold uppercase tracking-wider text-amber-200">Quick Start</div>
+          <div id="txt-qs-title" class="text-sm font-medium text-white mt-0.5">Tap any app, project, or helper folder below — works just like your iPad.</div>
         </div>
         <div class="flex flex-wrap gap-2 text-xs">
-          <button onclick="openProject('tf-blog', 'Translate the newest manga chapter and add it to my blog')" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">📖 Translate Manga</button>
-          <button onclick="openFigma()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">🎨 Draw in Figma Studio</button>
-          <button onclick="openDrive()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">📁 Open Google Drive</button>
-          <button onclick="openBrave()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">🦁 Browse in Brave</button>
+          <button id="txt-qs-manga" onclick="openProject('tf-blog', 'Translate the newest manga chapter and add it to my blog')" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">📖 Translate Manga</button>
+          <button id="txt-qs-figma" onclick="openFigma()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">🎨 Draw in Figma Studio</button>
+          <button id="txt-qs-drive" onclick="openDrive()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">📁 Open Google Drive</button>
+          <button id="txt-qs-brave" onclick="openBrave()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">🦁 Browse in Brave</button>
         </div>
       </section>
 
       <!-- Zone 1: My Projects -->
       <section class="liquid-glass rounded-[26px] p-5 space-y-3.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider">My Projects</span>
-          <span class="text-xs text-white/80">Tap to view chats &amp; talk by voice</span>
+          <span id="txt-z1-title" class="text-xs font-semibold uppercase tracking-wider">My Projects</span>
+          <span id="txt-z1-sub" class="text-xs text-white/80">Tap to view chats &amp; talk by voice</span>
         </div>
         <div id="grid-projects" class="grid grid-cols-2 sm:grid-cols-5 gap-4 justify-items-center"></div>
       </section>
@@ -114,8 +115,8 @@
       <!-- Zone 2: Apps (Real Everyday Apps) -->
       <section class="liquid-glass rounded-[26px] p-5 space-y-3.5">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">Apps</span>
-          <span class="text-xs text-emerald-200">Tap any app to open and use right away</span>
+          <span id="txt-z2-title" class="text-xs font-semibold uppercase tracking-wider">Apps</span>
+          <span id="txt-z2-sub" class="text-xs text-emerald-200">Tap any app to open and use right away</span>
         </div>
         <div id="grid-apps" class="grid grid-cols-3 sm:grid-cols-5 gap-4 justify-items-center"></div>
       </section>
@@ -123,8 +124,8 @@
       <!-- Zone 3: AI Helper Folders (Tap any folder to see enrolled skills & iOS switches!) -->
       <section class="liquid-glass rounded-[26px] p-5 space-y-3.5">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">AI Helpers</span>
-          <span class="text-xs text-amber-200">Tap a folder (like <strong>Strategy</strong>) to see which helpers are turned ON</span>
+          <span id="txt-z3-title" class="text-xs font-semibold uppercase tracking-wider">AI Helpers</span>
+          <span id="txt-z3-sub" class="text-xs text-amber-200">Tap a folder (like <strong>Strategy</strong>) to see which helpers are turned ON</span>
         </div>
         <div id="grid-folders" class="grid grid-cols-3 sm:grid-cols-5 gap-4 justify-items-center"></div>
       </section>
@@ -133,7 +134,7 @@
     <!-- Restored & Polished Floating iPadOS Dock -->
     <footer class="flex flex-col items-center gap-2.5 pt-1">
       <button onclick="openSpotlight()" class="liquid-glass rounded-full px-4 py-1.5 text-xs text-white/95 inline-flex items-center gap-2 cursor-pointer hover:bg-white/20">
-        <span>🔍 Search Projects, Apps &amp; AI Helpers</span>
+        <span id="txt-spot-pill">🔍 Search Projects, Apps &amp; AI Helpers</span>
         <span class="opacity-65 font-mono">⌘K</span>
       </button>
       <nav id="os-dock" class="liquid-glass rounded-[28px] px-4 pt-2.5 pb-3 flex items-center gap-3.5" aria-label="Dock"></nav>
@@ -153,7 +154,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button onclick="openFolder('all')" id="fo-all-btn" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer">All Helpers</button>
-          <button onclick="closeFolder()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white cursor-pointer">Done</button>
+          <button onclick="closeFolder()" id="fo-done-btn" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white cursor-pointer">Done</button>
         </div>
       </div>
       <!-- Folder Filter Pills when viewing All -->
@@ -360,7 +361,7 @@
         <span class="font-semibold text-sm">GitHub • tongfangsun-collab</span>
       </div>
       <div class="flex gap-2 text-xs">
-        <button onclick="selectRepo(0)" class="px-3 py-1.5 rounded-lg bg-[#21262D] hover:bg-[#30363D] cursor-pointer">antigravity-ipad-os</button>
+        <button onclick="selectRepo(0)" class="px-3 py-1.5 rounded-lg bg-[#21262D] hover:bg-[#30363D] cursor-pointer">AI-Operating-System</button>
         <button onclick="selectRepo(1)" class="px-3 py-1.5 rounded-lg bg-[#21262D] hover:bg-[#30363D] cursor-pointer">TF-personal-blog-online</button>
         <button onclick="selectRepo(2)" class="px-3 py-1.5 rounded-lg bg-[#21262D] hover:bg-[#30363D] cursor-pointer">tongfangsun-collab.github.io</button>
       </div>
@@ -472,7 +473,96 @@
     ];
 
     const running = new Set(['tf-blog', 'brave', 'figma', 'drive']);
-    let curFolder = 'product', curProj = null, curThreadId = null;
+    let curFolder = 'product', curProj = null, curThreadId = null, lang = 'en';
+
+    const I18N = {
+      en: {
+        aiReady: 'AI Ready', langBtn: 'EN / 中文',
+        qsKicker: 'Quick Start', qsTitle: 'Tap any app, project, or helper folder below — works just like your iPad.',
+        qsManga: '📖 Translate Manga', qsFigma: '🎨 Draw in Figma Studio', qsDrive: '📁 Open Google Drive', qsBrave: '🦁 Browse in Brave',
+        z1Title: 'My Projects', z1Sub: 'Tap to view chats & talk by voice',
+        z2Title: 'Apps', z2Sub: 'Tap any app to open and use right away',
+        z3Title: 'AI Helpers', z3Sub: 'Tap a folder (like <strong>Strategy</strong>) to see which helpers are turned ON',
+        spotPill: '🔍 Search Projects, Apps & AI Helpers', allHelpers: 'All AI Helpers', allBtn: 'All Helpers', done: 'Done',
+        allTab: 'All', folderSuffix: ' Folder', allSub: 'Flip any green switch to turn a helper ON or OFF for your projects.',
+        active: 'Active', off: 'Off', enabledOn: 'Enabled on', tryBtn: 'Try This Helper in Project ›',
+        folderNames: { product: 'Strategy', media: 'Content', design: 'Design', visual3d: '3D & Motion', engineering: 'Ops' },
+        folderSubs: {
+          product: 'Helps you make clear decisions, measure goals, and test new ideas',
+          media: 'Downloads manga chapters and translates articles or comics',
+          design: 'Turns layouts into polished web pages and portfolio case studies',
+          visual3d: 'Builds interactive 3D models and depth effects from a single photo',
+          engineering: 'Sets up your Mac tools and manages your AI helpers automatically'
+        },
+        skillDescs: {}
+      },
+      zh: {
+        aiReady: 'AI 已就绪', langBtn: '中文 / EN',
+        qsKicker: '快速开始', qsTitle: '像用 iPad 一样点开下面的项目、常用软件或 AI 助手文件夹即可使用。',
+        qsManga: '📖 翻译漫画章节', qsFigma: '🎨 打开矢量设计画布', qsDrive: '📁 打开 Google Drive', qsBrave: '🦁 打开 Brave 浏览器',
+        z1Title: '我的项目', z1Sub: '点击查看历史对话或语音续聊',
+        z2Title: '常用软件', z2Sub: '点击任意 App 直接打开使用',
+        z3Title: 'AI 助手文件夹', z3Sub: '点击文件夹（如 <strong>策略 Strategy</strong>）查看每个项目开启了哪些助手',
+        spotPill: '🔍 搜索项目、常用软件与 AI 助手', allHelpers: '全部 AI 助手', allBtn: '全部助手', done: '完成',
+        allTab: '全部', folderSuffix: ' 文件夹', allSub: '拨动绿色 iOS 开关，直观控制每个项目启用或关闭对应 AI 助手。',
+        active: '已开启', off: '未开启', enabledOn: '已在项目开启：', tryBtn: '立即在项目中试用 ›',
+        folderNames: { product: '策略 Strategy', media: '内容 Content', design: '设计 Design', visual3d: '3D 与动效', engineering: '运维 Ops' },
+        folderSubs: {
+          product: '帮你做设计取舍、量化目标、验证新想法与 X 平台增长引流',
+          media: '批量下载整理漫画章节，并完成日/中/英自然翻译',
+          design: '把页面草图和 Figma 设计稿直接变成精致网页与作品集',
+          visual3d: '用一张产品照片生成可交互 3D 模型与空间立体动效',
+          engineering: '自动配置 Intel 与 M4 Mac 开发环境并管理 AI 助手'
+        },
+        skillDescs: {
+          'design-principles': '遇到方案冲突时，用按优先级排序的取舍规则帮你快速做决定。',
+          'project-goals': '用明确的前后实测指标与护栏，衡量每次改版是否真正成功。',
+          'empirical-research': '动手大改前先做低成本证伪实验，给出 Adopt / Adapt / Reject 结论。',
+          'x-growth-acquisition': '把开源项目打磨成高收藏 X 推文、4 行置顶简介与 V1→V2 引流闭环。',
+          'manga-download': '自动抓取并整理漫画章节，无缝衔接你的个人博客。',
+          'translation': '高质量完成博客文章与漫画台词的日、中、英三语翻译。',
+          'projectDlayout': '按精致双栏与编号视觉卡片排版你的作品集案例页。',
+          'figma-design-to-code': '将 Figma 设计稿和样式规范直接还原为可运行网页。',
+          'figma-generate-design': '把现有网页界面同步回结构化的 Figma 设计画板。',
+          'web-app-development': '快速搭建与美化现代响应式网站、落地页与交互界面。',
+          'generative_ui': '一键生成可直接点击试用的交互式原型与小组件。',
+          'img2threejs': '仅凭一张参考图重建可编辑的 Three.js 3D 立体模型。',
+          'figma-3d-transforms': '为平面界面添加 3D 景深、倾斜、卡片翻转与视差效果。',
+          'agy-customizations': '统一管理并整理你电脑里的自定义 AI 助手与规则。',
+          'env-setup': '自动检测并配置 Intel 与 M4 芯片 Mac 的运行环境。'
+        }
+      }
+    };
+
+    function t(key) { return I18N[lang][key]; }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'zh' : 'en';
+      applyLang();
+      renderHome();
+      const fo = document.getElementById('folder-overlay');
+      if (fo && !fo.classList.contains('hidden')) openFolder(curFolder);
+    }
+
+    function applyLang() {
+      document.getElementById('txt-ai-ready').textContent = t('aiReady');
+      document.getElementById('lang-toggle-btn').textContent = t('langBtn');
+      document.getElementById('txt-qs-kicker').textContent = t('qsKicker');
+      document.getElementById('txt-qs-title').textContent = t('qsTitle');
+      document.getElementById('txt-qs-manga').textContent = t('qsManga');
+      document.getElementById('txt-qs-figma').textContent = t('qsFigma');
+      document.getElementById('txt-qs-drive').textContent = t('qsDrive');
+      document.getElementById('txt-qs-brave').textContent = t('qsBrave');
+      document.getElementById('txt-z1-title').textContent = t('z1Title');
+      document.getElementById('txt-z1-sub').textContent = t('z1Sub');
+      document.getElementById('txt-z2-title').textContent = t('z2Title');
+      document.getElementById('txt-z2-sub').textContent = t('z2Sub');
+      document.getElementById('txt-z3-title').textContent = t('z3Title');
+      document.getElementById('txt-z3-sub').innerHTML = t('z3Sub');
+      document.getElementById('txt-spot-pill').textContent = t('spotPill');
+      document.getElementById('fo-all-btn').textContent = t('allBtn');
+      document.getElementById('fo-done-btn').textContent = t('done');
+    }
 
     function shrink(svg, sz = 30) { return svg.replace(/width="\d+"/, `width="${sz}"`).replace(/height="\d+"/, `height="${sz}"`); }
 
@@ -495,10 +585,11 @@
       document.getElementById('grid-folders').innerHTML = FOLDERS.map(f => {
         const list = SKILLS.filter(s => s.folder === f.id);
         const onCount = list.filter(s => s.projects['tf-blog'] || s.projects['tf-portfolio']).length;
+        const fname = I18N[lang].folderNames[f.id] || f.name;
         return `<button onclick="openFolder('${f.id}')" class="flex flex-col items-center gap-2 cursor-pointer">
           <div class="relative"><div class="squircle w-[72px] h-[72px] flex items-center justify-center" style="background:${f.bg}">${PIXEL[f.sp]}</div>
           <span class="absolute -top-1.5 -right-1.5 px-1.5 h-5 rounded-full bg-slate-900/90 text-[11px] font-semibold flex items-center justify-center border border-white/30">${onCount}/${list.length}</span></div>
-          <span class="lbl text-xs font-medium">${f.name}</span></button>`;
+          <span class="lbl text-xs font-medium">${fname}</span></button>`;
       }).join('');
 
       const dockBtn = (label, svg, bg, onClick, isRun) => `
@@ -513,7 +604,7 @@
         `<div class="w-px h-10 bg-white/25 mx-0.5"></div>` +
         APPS.map(a => dockBtn(a.name, ICONS[a.icon], a.bg, a.fn, running.has(a.id))).join('') +
         `<div class="w-px h-10 bg-white/25 mx-0.5"></div>` +
-        dockBtn('All AI Helpers', PIXEL.knight, FOLDERS[0].bg, `openFolder('all')`, false);
+        dockBtn(t('allHelpers'), PIXEL.knight, FOLDERS[0].bg, `openFolder('all')`, false);
     }
 
     // ==================== iPadOS GLASS FOLDER OVERLAY ====================
@@ -523,13 +614,13 @@
       const ic = document.getElementById('fo-icon');
       if (f) {
         ic.style.background = f.bg; ic.innerHTML = shrink(PIXEL[f.sp], 32);
-        document.getElementById('fo-title').textContent = `${f.name} Folder`;
-        document.getElementById('fo-sub').textContent = f.sub;
+        document.getElementById('fo-title').textContent = `${I18N[lang].folderNames[f.id] || f.name}${t('folderSuffix')}`;
+        document.getElementById('fo-sub').textContent = I18N[lang].folderSubs[f.id] || f.sub;
         document.getElementById('fo-all-btn').style.display = 'inline-flex';
       } else {
         ic.style.background = FOLDERS[0].bg; ic.innerHTML = shrink(PIXEL.knight, 32);
-        document.getElementById('fo-title').textContent = 'All AI Helpers';
-        document.getElementById('fo-sub').textContent = 'Flip any green switch to turn a helper ON or OFF for your projects.';
+        document.getElementById('fo-title').textContent = t('allHelpers');
+        document.getElementById('fo-sub').textContent = t('allSub');
         document.getElementById('fo-all-btn').style.display = 'none';
       }
       renderFolderContents();
@@ -539,12 +630,13 @@
     function closeFolder() { const el = document.getElementById('folder-overlay'); el.classList.add('hidden'); el.classList.remove('flex'); }
 
     function renderFolderContents() {
-      const tabs = [{ id: 'all', name: `All (${SKILLS.length})` }].concat(FOLDERS.map(f => ({ id: f.id, name: `${f.name} (${SKILLS.filter(s => s.folder === f.id).length})` })));
-      document.getElementById('fo-tabs').innerHTML = tabs.map(t => `<button onclick="openFolder('${t.id}')" class="px-3 py-1 rounded-full text-xs cursor-pointer ${curFolder === t.id ? 'bg-[#0A84FF] text-white font-semibold' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">${t.name}</button>`).join('');
+      const tabs = [{ id: 'all', name: `${t('allTab')} (${SKILLS.length})` }].concat(FOLDERS.map(f => ({ id: f.id, name: `${I18N[lang].folderNames[f.id] || f.name} (${SKILLS.filter(s => s.folder === f.id).length})` })));
+      document.getElementById('fo-tabs').innerHTML = tabs.map(tItem => `<button onclick="openFolder('${tItem.id}')" class="px-3 py-1 rounded-full text-xs cursor-pointer ${curFolder === tItem.id ? 'bg-[#0A84FF] text-white font-semibold' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">${tItem.name}</button>`).join('');
 
       const list = curFolder === 'all' ? SKILLS : SKILLS.filter(s => s.folder === curFolder);
       document.getElementById('fo-skills').innerHTML = list.map(s => {
         const isAnyOn = s.projects['tf-blog'] || s.projects['tf-portfolio'];
+        const descText = (I18N[lang].skillDescs && I18N[lang].skillDescs[s.name]) || s.desc;
         return `
           <div class="rounded-2xl bg-white/8 border border-white/15 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-2">
@@ -556,17 +648,17 @@
                     <div class="text-[11px] text-slate-400">${s.when}</div>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isAnyOn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' : 'bg-white/10 text-slate-400'}">${isAnyOn ? 'Active' : 'Off'}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isAnyOn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' : 'bg-white/10 text-slate-400'}">${isAnyOn ? t('active') : t('off')}</span>
               </div>
-              <p class="text-xs text-slate-200 leading-relaxed">${s.desc}</p>
+              <p class="text-xs text-slate-200 leading-relaxed">${descText}</p>
             </div>
             <div class="pt-2.5 border-t border-white/10 space-y-2">
               ${PROJECTS.map(p => `
                 <div class="flex items-center justify-between text-xs">
-                  <span class="text-slate-300">Enabled on <strong>${p.name}</strong></span>
+                  <span class="text-slate-300">${t('enabledOn')} <strong>${p.name}</strong></span>
                   <button type="button" onclick="toggleSkill('${s.name}','${p.id}')" class="ios-switch ${s.projects[p.id] ? 'on' : ''}" aria-label="Toggle ${s.name} on ${p.name}"></button>
                 </div>`).join('')}
-              <button onclick="closeFolder(); openProject('${s.projects['tf-blog'] ? 'tf-blog' : 'tf-portfolio'}', 'Use ${s.name} to help me right now')" class="w-full mt-1 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-sky-300 cursor-pointer">Try This Helper in Project ›</button>
+              <button onclick="closeFolder(); openProject('${s.projects['tf-blog'] ? 'tf-blog' : 'tf-portfolio'}', 'Use ${s.name} to help me right now')" class="w-full mt-1 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-sky-300 cursor-pointer">${t('tryBtn')}</button>
             </div>
           </div>`;
       }).join('');

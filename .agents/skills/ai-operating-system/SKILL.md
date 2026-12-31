@@ -50,6 +50,8 @@ Read `references/design-principles.md` before writing UI code. Non-negotiable ru
    - Tapping any AI Helper folder (`Strategy`, `Design`, `Content`, etc.) opens a frosted Glass Folder overlay over the blurred wallpaper showing every skill inside, a 1-sentence plain-English description, per-project green iOS switches, and a `"Try This Helper in Project ›"` button.
 4. **Liquid Glass Readability (`P4`)**:
    - Use macOS scenic wallpaper + Liquid Glass ONLY on navigation, Dock, and folder containers. Keep chat reading panes and editors on solid high-contrast surfaces (`contrast ≥ 4.5:1`, minimum font size `12px`).
+5. **Bilingual Support (`EN / 中文`)**:
+   - Default to pure English (`EN`) for universal open-source demos, and optionally include a 1-tap **`EN | 中文`** language switcher in the top status bar (or generate directly in the user's requested language) while keeping zero engineer jargon in every language.
 
 ### Step 3 — Choose Delivery Mode & Backend Adapter
 Ask or infer which mode the user wants:
