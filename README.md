@@ -3,6 +3,7 @@
 ### **AI should not be a chatbot. It should be an Operating System.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Agent Skill: Claude Code | Codex | Antigravity](https://img.shields.io/badge/Agent%20Skill-Claude%20Code%20%7C%20Codex%20%7C%20Antigravity-7C3AED)](#install-as-an-ai-agent-skill-claude-code--codex--antigravity)
 [![macOS: Intel & Apple Silicon M4](https://img.shields.io/badge/macOS-Intel%20%26%20Apple%20Silicon%20M4-black?logo=apple)](#quick-start-macos-intel--apple-silicon-m4)
 [![Interactive Demo](https://img.shields.io/badge/Try%20Live%20Demo-Browser%20Preview-34C759)](https://tongfangsun-collab.github.io/AI-Operating-System/)
 
@@ -82,6 +83,38 @@ Unlike static UI mockups, the Electron desktop app runs **real persistent applic
 
 ---
 
+## Install as an AI Agent Skill (Claude Code / Codex / Antigravity)
+
+Want **your own** personalized AI Operating System built around *your* real repos, *your* installed skills, and *your* apps — not someone else's demo?
+
+Install the portable [`ai-operating-system`](./skills/ai-operating-system/SKILL.md) skill into **Antigravity**, **Claude Code**, **OpenAI Codex**, or **Cursor**:
+
+### Option 1 — One-Line Universal Install (`npx skills`)
+```bash
+npx skills add tongfangsun-collab/AI-Operating-System
+```
+
+### Option 2 — Install Manually for Your Agent
+```bash
+git clone https://github.com/tongfangsun-collab/AI-Operating-System.git /tmp/ai-os
+
+# For Antigravity:
+mkdir -p ~/.gemini/skills && cp -r /tmp/ai-os/skills/ai-operating-system ~/.gemini/skills/
+
+# For Claude Code:
+mkdir -p ~/.claude/skills && cp -r /tmp/ai-os/skills/ai-operating-system ~/.claude/skills/
+
+# For OpenAI Codex:
+mkdir -p ~/.codex/skills && cp -r /tmp/ai-os/skills/ai-operating-system ~/.codex/skills/
+```
+
+### Then Just Tell Your AI Agent:
+> **"Use the `ai-operating-system` skill to scan my real projects, skills, and apps and build my own iPad-style AI Operating System."**
+
+Your agent will run [`discover_user_world.py`](./skills/ai-operating-system/scripts/discover_user_world.py) (zero-dependency, read-only), discover your local projects & skills across `~/.gemini`, `~/.claude`, `~/.codex`, and `~/.agents`, apply all 11 zero-jargon iPadOS design principles (`P1–P11`), and wire the backend adapter for your agent (**Antigravity SDK**, **Claude Code CLI**, **Codex CLI**, or **Ollama**).
+
+---
+
 ## Quick Start (macOS Intel & Apple Silicon M4)
 
 One script automatically detects `x86_64` (Intel) or `arm64` (Apple Silicon M4), installs Python 3.12 via `uv` if needed, uses prebuilt binary wheels (no Rust/OpenSSL compile headaches), starts the FastAPI backend, and launches the Electron desktop app:
@@ -100,26 +133,31 @@ GEMINI_API_KEY="your_gemini_api_key" ./start-mac.sh
 
 ```text
 AI-Operating-System/
+├── skills/
+│   └── ai-operating-system/   # Portable Agent Skill (Antigravity, Claude Code, Codex, Cursor)
+│       ├── SKILL.md           # Step-by-step instructions to build any user's personalized AI OS
+│       ├── scripts/           # Zero-dependency cross-agent discovery script (discover_user_world.py)
+│       └── references/        # P1–P11 design principles + Claude/Codex/Antigravity/Ollama adapters
 ├── electron/
-│   ├── main.js          # Chrome UA per partition, OAuth popups, Brave Shields blocker, Downloads
-│   └── preload.js       # Safe IPC bridge (Shields, multi-tab, downloads, Mac app scan)
+│   ├── main.js                # Chrome UA per partition, OAuth popups, Brave Shields blocker, Downloads
+│   └── preload.js             # Safe IPC bridge (Shields, multi-tab, downloads, Mac app scan)
 ├── renderer/
-│   ├── index.html       # Zero-jargon iPadOS Home Screen, Glass Folders, Dock, Live App Views
-│   ├── app.js           # Multi-tab Brave, Drive/Graphite webviews, iOS Skill toggles, SSE chat
-│   ├── icons.js         # Authentic multi-color vector App icons + 90s 16-bit Pixel Sprites
-│   └── styles.css       # macOS Sonoma/Sequoia scenic wallpaper + Apple Liquid Glass design
+│   ├── index.html             # Zero-jargon iPadOS Home Screen, Glass Folders, Dock, Live App Views
+│   ├── app.js                 # Multi-tab Brave, Drive/Graphite webviews, iOS Skill toggles, SSE chat
+│   ├── icons.js               # Authentic multi-color vector App icons + 90s 16-bit Pixel Sprites
+│   └── styles.css             # macOS Sonoma/Sequoia scenic wallpaper + Apple Liquid Glass design
 ├── backend/
-│   ├── server.py        # FastAPI + Google Antigravity SDK SSE streaming
-│   ├── discovery.py     # Fast bounded-depth Skill & MCP auto-discovery (< 2 ms)
-│   ├── history_sync.py  # Read-only 1:1 local Antigravity transcript mirror & importer
-│   └── store.py         # Local persistence (~/.antigravity-ipad-os/data.json)
+│   ├── server.py              # FastAPI + Google Antigravity SDK SSE streaming
+│   ├── discovery.py           # Fast bounded-depth Skill & MCP auto-discovery (< 2 ms)
+│   ├── history_sync.py        # Read-only 1:1 local Antigravity transcript mirror & importer
+│   └── store.py               # Local persistence (~/.antigravity-ipad-os/data.json)
 ├── docs/
-│   ├── index.html       # Standalone interactive browser demo (GitHub Pages)
-│   └── research/        # Empirical design & engineering decision logs (001–005)
-├── .agents/skills/      # Bundled reusable Agent Skills (including x-growth-acquisition)
-├── PRINCIPLES.md        # Prioritized product trade-off rules (P1–P11)
-├── GOALS.md             # Measurable engineering & UX targets with guardrails (G1–G6)
-└── start-mac.sh         # Zero-friction Intel + Apple Silicon M4 launcher
+│   ├── index.html             # Standalone interactive browser demo (GitHub Pages)
+│   └── research/              # Empirical design & engineering decision logs (001–005)
+├── .agents/skills/            # Auto-discovered workspace skills (ai-operating-system + x-growth-acquisition)
+├── PRINCIPLES.md              # Prioritized product trade-off rules (P1–P11)
+├── GOALS.md                   # Measurable engineering & UX targets with guardrails (G1–G6)
+└── start-mac.sh               # Zero-friction Intel + Apple Silicon M4 launcher
 ```
 
 ---
